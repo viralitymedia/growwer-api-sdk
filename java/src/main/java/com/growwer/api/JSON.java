@@ -100,6 +100,17 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new com.growwer.api.model.Balance.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.growwer.api.model.BalanceLowEventData.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.growwer.api.model.BalanceLowEventDataWallet.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.growwer.api.model.BulkSellerMediaCreate.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.growwer.api.model.BulkSellerMediaCreateItemResult.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.growwer.api.model.BulkSellerMediaCreateResult.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.growwer.api.model.BulkSellerMediaUpdate.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.growwer.api.model.BulkSellerMediaUpdateItem.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.growwer.api.model.BulkSellerMediaUpdateItemResult.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.growwer.api.model.BulkSellerMediaUpdateItemResultError.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.growwer.api.model.BulkSellerMediaUpdateItemResultMedia.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.growwer.api.model.BulkSellerMediaUpdateItemResultMediaPostOffer.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.growwer.api.model.BulkSellerMediaUpdateItemResultMediaPostOfferExtraServicesInner.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.growwer.api.model.BulkSellerMediaUpdateResult.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.growwer.api.model.CatalogueMedia.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.growwer.api.model.CatalogueMediaBestPrice.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.growwer.api.model.CatalogueMediaFlashOffer.CustomTypeAdapterFactory());

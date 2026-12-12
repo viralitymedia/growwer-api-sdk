@@ -49,7 +49,13 @@ namespace Growwer.Api.Model
             /// Enum SavedNotRecommended for value: saved_not_recommended
             /// </summary>
             [EnumMember(Value = "saved_not_recommended")]
-            SavedNotRecommended = 2
+            SavedNotRecommended = 2,
+
+            /// <summary>
+            /// Enum SavedCancelsAcceptedProposals for value: saved_cancels_accepted_proposals
+            /// </summary>
+            [EnumMember(Value = "saved_cancels_accepted_proposals")]
+            SavedCancelsAcceptedProposals = 3
         }
 
 

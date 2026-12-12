@@ -32,21 +32,25 @@ export interface SellerMediaSavedAllOfDetails {
      * @type {SellerMediaSavedAllOfDetailsCompetitiveFees}
      * @memberof SellerMediaSavedAllOfDetails
      */
-    competitiveFees: SellerMediaSavedAllOfDetailsCompetitiveFees;
+    competitiveFees?: SellerMediaSavedAllOfDetailsCompetitiveFees;
     /**
      * 
      * @type {number}
      * @memberof SellerMediaSavedAllOfDetails
      */
-    competitorCount: number;
+    competitorCount?: number;
+    /**
+     * Number of accepted managed-service proposals the save will cancel. Present for saved_cancels_accepted_proposals.
+     * @type {number}
+     * @memberof SellerMediaSavedAllOfDetails
+     */
+    count?: number;
 }
 
 /**
  * Check if a given object implements the SellerMediaSavedAllOfDetails interface.
  */
 export function instanceOfSellerMediaSavedAllOfDetails(value: object): value is SellerMediaSavedAllOfDetails {
-    if (!('competitiveFees' in value) || value['competitiveFees'] === undefined) return false;
-    if (!('competitorCount' in value) || value['competitorCount'] === undefined) return false;
     return true;
 }
 
@@ -60,8 +64,9 @@ export function SellerMediaSavedAllOfDetailsFromJSONTyped(json: any, ignoreDiscr
     }
     return {
         
-        'competitiveFees': SellerMediaSavedAllOfDetailsCompetitiveFeesFromJSON(json['competitiveFees']),
-        'competitorCount': json['competitorCount'],
+        'competitiveFees': json['competitiveFees'] == null ? undefined : SellerMediaSavedAllOfDetailsCompetitiveFeesFromJSON(json['competitiveFees']),
+        'competitorCount': json['competitorCount'] == null ? undefined : json['competitorCount'],
+        'count': json['count'] == null ? undefined : json['count'],
     };
 }
 
@@ -78,6 +83,7 @@ export function SellerMediaSavedAllOfDetailsToJSONTyped(value?: SellerMediaSaved
         
         'competitiveFees': SellerMediaSavedAllOfDetailsCompetitiveFeesToJSON(value['competitiveFees']),
         'competitorCount': value['competitorCount'],
+        'count': value['count'],
     };
 }
 

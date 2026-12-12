@@ -50,7 +50,7 @@ class CreateSellerMediaRequestPostOffer implements ModelInterface, ArrayAccess, 
      *
      * @var string
      */
-    protected static $openAPIModelName = 'createSellerMedia_request_postOffer';
+    protected static $openAPIModelName = 'CreateSellerMediaRequest_postOffer';
 
     /**
      * Array of property to type mappings. Used for (de)serialization

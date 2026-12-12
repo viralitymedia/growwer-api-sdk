@@ -53,7 +53,8 @@ export interface SellerMediaSavedAllOfWarnings {
  */
 export const SellerMediaSavedAllOfWarningsCodeEnum = {
     SavedAboveCompetitors: 'saved_above_competitors',
-    SavedNotRecommended: 'saved_not_recommended'
+    SavedNotRecommended: 'saved_not_recommended',
+    SavedCancelsAcceptedProposals: 'saved_cancels_accepted_proposals'
 } as const;
 export type SellerMediaSavedAllOfWarningsCodeEnum = typeof SellerMediaSavedAllOfWarningsCodeEnum[keyof typeof SellerMediaSavedAllOfWarningsCodeEnum];
 

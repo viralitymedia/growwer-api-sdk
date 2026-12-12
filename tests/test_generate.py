@@ -23,6 +23,7 @@ POST_PROCESSING_SCRIPTS = (
     "php-boolean-query-format.py",
     "php-root-manifest.py",
     "ruby-oneof-unknown-keys.py",
+    "seller_media_generator_contract.py",
 )
 
 
@@ -851,6 +852,7 @@ class CSharpOptionalNullablesTest(unittest.TestCase):
             root = Path(directory)
             (root / "scripts").mkdir()
             shutil.copyfile(ROOT / "scripts/csharp-optional-nullables.py", root / "scripts/csharp-optional-nullables.py")
+            shutil.copyfile(ROOT / "scripts/seller_media_generator_contract.py", root / "scripts/seller_media_generator_contract.py")
             (root / "openapi.json").write_text(json.dumps(contract))
             (root / "sdks.json").write_text(json.dumps({"inlineSchemaNameMappings": mappings or {}}))
             folder = root / "csharp/src/Growwer.Api/Model"

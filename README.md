@@ -176,6 +176,20 @@ var me = new AccountApi(config).GetMe();
 ```
 </details>
 
+## Changes in 5.1.0
+
+- `SellerMediasApi` adds `bulkCreateSellerMedias` and `bulkUpdateSellerMedias` in all seven
+  clients. Send up to 50 items in one request. The HTTP 200 response gives each item's status,
+  saved media, warnings and error in request order. Each item uses one unit of the rate limit.
+- Reuse the same idempotency key and payload after a timeout or 504. Retry individual failed
+  items in a new batch with a new key. The single-media create and update methods remain available.
+- Single edits and bulk update can return `saved_cancels_accepted_proposals`. Its `details.count`
+  says how many accepted managed-service proposals the save will cancel.
+  Check the warning code before reading its details. `competitiveFees` and `competitorCount`
+  belong to the competition warnings, while `count` belongs to the cancellation warning.
+- Duplicate registrations return 409 `media_already_registered`, without a separate daily cap
+  on duplicate refusals. The media ID is disclosed only for a media the caller owns.
+
 ## Changes in 5.0.0
 
 **Every Java call of `listFlashOffers` or `searchProjectMedias` breaks**, and the Go module moves to

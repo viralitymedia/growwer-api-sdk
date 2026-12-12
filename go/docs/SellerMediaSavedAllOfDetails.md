@@ -4,14 +4,15 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**CompetitiveFees** | [**SellerMediaSavedAllOfDetailsCompetitiveFees**](SellerMediaSavedAllOfDetailsCompetitiveFees.md) |  | 
-**CompetitorCount** | **int32** |  | 
+**CompetitiveFees** | Pointer to [**SellerMediaSavedAllOfDetailsCompetitiveFees**](SellerMediaSavedAllOfDetailsCompetitiveFees.md) |  | [optional] 
+**CompetitorCount** | Pointer to **int32** |  | [optional] 
+**Count** | Pointer to **int32** | Number of accepted managed-service proposals the save will cancel. Present for saved_cancels_accepted_proposals. | [optional] 
 
 ## Methods
 
 ### NewSellerMediaSavedAllOfDetails
 
-`func NewSellerMediaSavedAllOfDetails(competitiveFees SellerMediaSavedAllOfDetailsCompetitiveFees, competitorCount int32, ) *SellerMediaSavedAllOfDetails`
+`func NewSellerMediaSavedAllOfDetails() *SellerMediaSavedAllOfDetails`
 
 NewSellerMediaSavedAllOfDetails instantiates a new SellerMediaSavedAllOfDetails object
 This constructor will assign default values to properties that have it defined,
@@ -45,6 +46,11 @@ and a boolean to check if the value has been set.
 
 SetCompetitiveFees sets CompetitiveFees field to given value.
 
+### HasCompetitiveFees
+
+`func (o *SellerMediaSavedAllOfDetails) HasCompetitiveFees() bool`
+
+HasCompetitiveFees returns a boolean if a field has been set.
 
 ### GetCompetitorCount
 
@@ -65,6 +71,36 @@ and a boolean to check if the value has been set.
 
 SetCompetitorCount sets CompetitorCount field to given value.
 
+### HasCompetitorCount
+
+`func (o *SellerMediaSavedAllOfDetails) HasCompetitorCount() bool`
+
+HasCompetitorCount returns a boolean if a field has been set.
+
+### GetCount
+
+`func (o *SellerMediaSavedAllOfDetails) GetCount() int32`
+
+GetCount returns the Count field if non-nil, zero value otherwise.
+
+### GetCountOk
+
+`func (o *SellerMediaSavedAllOfDetails) GetCountOk() (*int32, bool)`
+
+GetCountOk returns a tuple with the Count field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetCount
+
+`func (o *SellerMediaSavedAllOfDetails) SetCount(v int32)`
+
+SetCount sets Count field to given value.
+
+### HasCount
+
+`func (o *SellerMediaSavedAllOfDetails) HasCount() bool`
+
+HasCount returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

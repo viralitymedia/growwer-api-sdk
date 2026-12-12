@@ -41,10 +41,13 @@ import json
 import pathlib
 import re
 
+from seller_media_generator_contract import preserve_seller_media_names
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODELS = ROOT / "csharp" / "src" / "Growwer.Api" / "Model"
 
 contract = json.loads((ROOT / "openapi.json").read_text(encoding="utf-8"))
+preserve_seller_media_names(contract)
 schemas = contract.get("components", {}).get("schemas", {})
 name_mappings = json.loads((ROOT / "sdks.json").read_text(encoding="utf-8")).get("inlineSchemaNameMappings", {})
 

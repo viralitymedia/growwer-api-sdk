@@ -30,7 +30,7 @@ namespace Growwer.Api.Model
     /// <summary>
     /// CreateSellerMediaRequestPostOffer
     /// </summary>
-    [DataContract(Name = "createSellerMedia_request_postOffer")]
+    [DataContract(Name = "CreateSellerMediaRequest_postOffer")]
     public partial class CreateSellerMediaRequestPostOffer : IValidatableObject
     {
         /// <summary>

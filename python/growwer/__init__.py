@@ -15,7 +15,7 @@
 """  # noqa: E501
 
 
-__version__ = "5.0.0"
+__version__ = "5.1.0"
 
 # Define package exports
 __all__ = [
@@ -46,6 +46,17 @@ __all__ = [
     "Balance",
     "BalanceLowEventData",
     "BalanceLowEventDataWallet",
+    "BulkSellerMediaCreate",
+    "BulkSellerMediaCreateItemResult",
+    "BulkSellerMediaCreateResult",
+    "BulkSellerMediaUpdate",
+    "BulkSellerMediaUpdateItem",
+    "BulkSellerMediaUpdateItemResult",
+    "BulkSellerMediaUpdateItemResultError",
+    "BulkSellerMediaUpdateItemResultMedia",
+    "BulkSellerMediaUpdateItemResultMediaPostOffer",
+    "BulkSellerMediaUpdateItemResultMediaPostOfferExtraServicesInner",
+    "BulkSellerMediaUpdateResult",
     "CatalogueMedia",
     "CatalogueMediaBestPrice",
     "CatalogueMediaFlashOffer",
@@ -215,6 +226,17 @@ from growwer.models.advance_test_order_request import AdvanceTestOrderRequest as
 from growwer.models.balance import Balance as Balance
 from growwer.models.balance_low_event_data import BalanceLowEventData as BalanceLowEventData
 from growwer.models.balance_low_event_data_wallet import BalanceLowEventDataWallet as BalanceLowEventDataWallet
+from growwer.models.bulk_seller_media_create import BulkSellerMediaCreate as BulkSellerMediaCreate
+from growwer.models.bulk_seller_media_create_item_result import BulkSellerMediaCreateItemResult as BulkSellerMediaCreateItemResult
+from growwer.models.bulk_seller_media_create_result import BulkSellerMediaCreateResult as BulkSellerMediaCreateResult
+from growwer.models.bulk_seller_media_update import BulkSellerMediaUpdate as BulkSellerMediaUpdate
+from growwer.models.bulk_seller_media_update_item import BulkSellerMediaUpdateItem as BulkSellerMediaUpdateItem
+from growwer.models.bulk_seller_media_update_item_result import BulkSellerMediaUpdateItemResult as BulkSellerMediaUpdateItemResult
+from growwer.models.bulk_seller_media_update_item_result_error import BulkSellerMediaUpdateItemResultError as BulkSellerMediaUpdateItemResultError
+from growwer.models.bulk_seller_media_update_item_result_media import BulkSellerMediaUpdateItemResultMedia as BulkSellerMediaUpdateItemResultMedia
+from growwer.models.bulk_seller_media_update_item_result_media_post_offer import BulkSellerMediaUpdateItemResultMediaPostOffer as BulkSellerMediaUpdateItemResultMediaPostOffer
+from growwer.models.bulk_seller_media_update_item_result_media_post_offer_extra_services_inner import BulkSellerMediaUpdateItemResultMediaPostOfferExtraServicesInner as BulkSellerMediaUpdateItemResultMediaPostOfferExtraServicesInner
+from growwer.models.bulk_seller_media_update_result import BulkSellerMediaUpdateResult as BulkSellerMediaUpdateResult
 from growwer.models.catalogue_media import CatalogueMedia as CatalogueMedia
 from growwer.models.catalogue_media_best_price import CatalogueMediaBestPrice as CatalogueMediaBestPrice
 from growwer.models.catalogue_media_flash_offer import CatalogueMediaFlashOffer as CatalogueMediaFlashOffer

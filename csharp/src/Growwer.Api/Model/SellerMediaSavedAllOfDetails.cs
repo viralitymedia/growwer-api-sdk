@@ -36,32 +36,21 @@ namespace Growwer.Api.Model
         /// <summary>
         /// Initializes a new instance of the <see cref="SellerMediaSavedAllOfDetails" /> class.
         /// </summary>
-        [JsonConstructorAttribute]
-        protected SellerMediaSavedAllOfDetails()
+        /// <param name="competitiveFees">competitiveFees.</param>
+        /// <param name="competitorCount">competitorCount.</param>
+        /// <param name="count">Number of accepted managed-service proposals the save will cancel. Present for saved_cancels_accepted_proposals..</param>
+        public SellerMediaSavedAllOfDetails(SellerMediaSavedAllOfDetailsCompetitiveFees competitiveFees = default, int competitorCount = default, int count = default)
         {
-            this.AdditionalProperties = new Dictionary<string, object>();
-        }
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SellerMediaSavedAllOfDetails" /> class.
-        /// </summary>
-        /// <param name="competitiveFees">competitiveFees (required).</param>
-        /// <param name="competitorCount">competitorCount (required).</param>
-        public SellerMediaSavedAllOfDetails(SellerMediaSavedAllOfDetailsCompetitiveFees competitiveFees = default, int competitorCount = default)
-        {
-            // to ensure "competitiveFees" is required (not null)
-            if (competitiveFees == null)
-            {
-                throw new ArgumentNullException("competitiveFees is a required property for SellerMediaSavedAllOfDetails and cannot be null");
-            }
             this.CompetitiveFees = competitiveFees;
             this.CompetitorCount = competitorCount;
+            this.Count = count;
             this.AdditionalProperties = new Dictionary<string, object>();
         }
 
         /// <summary>
         /// Gets or Sets CompetitiveFees
         /// </summary>
-        [DataMember(Name = "competitiveFees", IsRequired = true, EmitDefaultValue = true)]
+        [DataMember(Name = "competitiveFees", EmitDefaultValue = false)]
         public SellerMediaSavedAllOfDetailsCompetitiveFees CompetitiveFees { get; set; }
 
         /// <summary>
@@ -70,8 +59,15 @@ namespace Growwer.Api.Model
         /*
         <example>1</example>
         */
-        [DataMember(Name = "competitorCount", IsRequired = true, EmitDefaultValue = true)]
+        [DataMember(Name = "competitorCount", EmitDefaultValue = false)]
         public int CompetitorCount { get; set; }
+
+        /// <summary>
+        /// Number of accepted managed-service proposals the save will cancel. Present for saved_cancels_accepted_proposals.
+        /// </summary>
+        /// <value>Number of accepted managed-service proposals the save will cancel. Present for saved_cancels_accepted_proposals.</value>
+        [DataMember(Name = "count", EmitDefaultValue = false)]
+        public int Count { get; set; }
 
         /// <summary>
         /// Gets or Sets additional properties
@@ -89,6 +85,7 @@ namespace Growwer.Api.Model
             sb.Append("class SellerMediaSavedAllOfDetails {\n");
             sb.Append("  CompetitiveFees: ").Append(CompetitiveFees).Append("\n");
             sb.Append("  CompetitorCount: ").Append(CompetitorCount).Append("\n");
+            sb.Append("  Count: ").Append(Count).Append("\n");
             sb.Append("  AdditionalProperties: ").Append(AdditionalProperties).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -110,6 +107,12 @@ namespace Growwer.Api.Model
         /// <returns>Validation Result</returns>
         IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
         {
+            // Count (int) minimum
+            if (this.Count < (int)1)
+            {
+                yield return new ValidationResult("Invalid value for Count, must be a value greater than or equal to 1.", new [] { "Count" });
+            }
+
             yield break;
         }
     }

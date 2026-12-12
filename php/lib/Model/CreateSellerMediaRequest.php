@@ -50,7 +50,7 @@ class CreateSellerMediaRequest implements ModelInterface, ArrayAccess, \JsonSeri
      *
      * @var string
      */
-    protected static $openAPIModelName = 'createSellerMedia_request';
+    protected static $openAPIModelName = 'CreateSellerMediaRequest';
 
     /**
      * Array of property to type mappings. Used for (de)serialization

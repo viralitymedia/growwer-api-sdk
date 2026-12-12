@@ -104,6 +104,7 @@ if [[ "${sync}" == true ]]; then
 fi
 
 mkdir -p .generator-configs
+python3 scripts/seller_media_generator_contract.py openapi.json .generator-configs/openapi.json
 
 go_output=""
 cleanup_go_output() {
@@ -261,7 +262,7 @@ for source, renamed in json.load(open('sdks.json')).get('inlineSchemaNameMapping
     -v "$PWD:/local" \
     "${IMAGE}" \
     generate \
-    -i /local/openapi.json \
+    -i /local/.generator-configs/openapi.json \
     -g "${generator}" \
     -o "/local/${output_dir}" \
     -c "/local/.generator-configs/${target}.json" \

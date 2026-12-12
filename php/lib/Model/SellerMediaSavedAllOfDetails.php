@@ -59,7 +59,8 @@ class SellerMediaSavedAllOfDetails implements ModelInterface, ArrayAccess, \Json
      */
     protected static $openAPITypes = [
         'competitive_fees' => '\Growwer\Api\Model\SellerMediaSavedAllOfDetailsCompetitiveFees',
-        'competitor_count' => 'int'
+        'competitor_count' => 'int',
+        'count' => 'int'
     ];
 
     /**
@@ -71,7 +72,8 @@ class SellerMediaSavedAllOfDetails implements ModelInterface, ArrayAccess, \Json
      */
     protected static $openAPIFormats = [
         'competitive_fees' => null,
-        'competitor_count' => null
+        'competitor_count' => null,
+        'count' => null
     ];
 
     /**
@@ -81,7 +83,8 @@ class SellerMediaSavedAllOfDetails implements ModelInterface, ArrayAccess, \Json
      */
     protected static array $openAPINullables = [
         'competitive_fees' => false,
-        'competitor_count' => false
+        'competitor_count' => false,
+        'count' => false
     ];
 
     /**
@@ -171,7 +174,8 @@ class SellerMediaSavedAllOfDetails implements ModelInterface, ArrayAccess, \Json
      */
     protected static $attributeMap = [
         'competitive_fees' => 'competitiveFees',
-        'competitor_count' => 'competitorCount'
+        'competitor_count' => 'competitorCount',
+        'count' => 'count'
     ];
 
     /**
@@ -181,7 +185,8 @@ class SellerMediaSavedAllOfDetails implements ModelInterface, ArrayAccess, \Json
      */
     protected static $setters = [
         'competitive_fees' => 'setCompetitiveFees',
-        'competitor_count' => 'setCompetitorCount'
+        'competitor_count' => 'setCompetitorCount',
+        'count' => 'setCount'
     ];
 
     /**
@@ -191,7 +196,8 @@ class SellerMediaSavedAllOfDetails implements ModelInterface, ArrayAccess, \Json
      */
     protected static $getters = [
         'competitive_fees' => 'getCompetitiveFees',
-        'competitor_count' => 'getCompetitorCount'
+        'competitor_count' => 'getCompetitorCount',
+        'count' => 'getCount'
     ];
 
     /**
@@ -253,6 +259,7 @@ class SellerMediaSavedAllOfDetails implements ModelInterface, ArrayAccess, \Json
     {
         $this->setIfExists('competitive_fees', $data ?? [], null);
         $this->setIfExists('competitor_count', $data ?? [], null);
+        $this->setIfExists('count', $data ?? [], null);
     }
 
     /**
@@ -282,12 +289,10 @@ class SellerMediaSavedAllOfDetails implements ModelInterface, ArrayAccess, \Json
     {
         $invalidProperties = [];
 
-        if ($this->container['competitive_fees'] === null) {
-            $invalidProperties[] = "'competitive_fees' can't be null";
+        if (!is_null($this->container['count']) && ($this->container['count'] < 1)) {
+            $invalidProperties[] = "invalid value for 'count', must be bigger than or equal to 1.";
         }
-        if ($this->container['competitor_count'] === null) {
-            $invalidProperties[] = "'competitor_count' can't be null";
-        }
+
         return $invalidProperties;
     }
 
@@ -306,7 +311,7 @@ class SellerMediaSavedAllOfDetails implements ModelInterface, ArrayAccess, \Json
     /**
      * Gets competitive_fees
      *
-     * @return \Growwer\Api\Model\SellerMediaSavedAllOfDetailsCompetitiveFees
+     * @return \Growwer\Api\Model\SellerMediaSavedAllOfDetailsCompetitiveFees|null
      */
     public function getCompetitiveFees()
     {
@@ -316,7 +321,7 @@ class SellerMediaSavedAllOfDetails implements ModelInterface, ArrayAccess, \Json
     /**
      * Sets competitive_fees
      *
-     * @param \Growwer\Api\Model\SellerMediaSavedAllOfDetailsCompetitiveFees $competitive_fees competitive_fees
+     * @param \Growwer\Api\Model\SellerMediaSavedAllOfDetailsCompetitiveFees|null $competitive_fees competitive_fees
      *
      * @return self
      */
@@ -333,7 +338,7 @@ class SellerMediaSavedAllOfDetails implements ModelInterface, ArrayAccess, \Json
     /**
      * Gets competitor_count
      *
-     * @return int
+     * @return int|null
      */
     public function getCompetitorCount()
     {
@@ -343,7 +348,7 @@ class SellerMediaSavedAllOfDetails implements ModelInterface, ArrayAccess, \Json
     /**
      * Sets competitor_count
      *
-     * @param int $competitor_count competitor_count
+     * @param int|null $competitor_count competitor_count
      *
      * @return self
      */
@@ -353,6 +358,37 @@ class SellerMediaSavedAllOfDetails implements ModelInterface, ArrayAccess, \Json
             throw new \InvalidArgumentException('non-nullable competitor_count cannot be null');
         }
         $this->container['competitor_count'] = $competitor_count;
+
+        return $this;
+    }
+
+    /**
+     * Gets count
+     *
+     * @return int|null
+     */
+    public function getCount()
+    {
+        return $this->container['count'];
+    }
+
+    /**
+     * Sets count
+     *
+     * @param int|null $count Number of accepted managed-service proposals the save will cancel. Present for saved_cancels_accepted_proposals.
+     *
+     * @return self
+     */
+    public function setCount($count)
+    {
+        if (is_null($count)) {
+            throw new \InvalidArgumentException('non-nullable count cannot be null');
+        }
+        if (($count < 1)) {
+            throw new \InvalidArgumentException('invalid value for $count when calling SellerMediaSavedAllOfDetails., must be bigger than or equal to 1.');
+        }
+
+        $this->container['count'] = $count;
 
         return $this;
     }

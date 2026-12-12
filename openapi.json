@@ -3708,7 +3708,7 @@
           "Seller medias"
         ],
         "summary": "Lower your fees to the competitive fees Growwer suggests",
-        "description": "Lowers your post fees for the media to the competitive fees Growwer suggests, per link type. On each side, a fee above the highest whole-euro fee that lists the media at least 1 EUR below its cheapest price on the marketplaces Growwer compares with is lowered to that fee, and a link type that then still does not list the media at least 1 EUR below that price has one of its fees lowered by 1 EUR, which does. GET /seller/medias/{id} shows, per side, the highest fee this sets on that side as `competitiveFees`, and the fees it sets on each link type it lowers as `competitiveFeesByLinkType`. Only fees above their suggestion change: a fee is never raised, a cheaper link type keeps its fee, no link type gains a side it did not offer, and a side without a suggestion keeps your fee.\n\nWhen there is no suggestion (Growwer sets the media's prices, it is not listed on a marketplace Growwer compares with, it already lists below its price there, or no fee would bring it below), or your fees already are at or below the suggested ones, nothing changes and the answer is 200 with the media as it is.\n\nThe fees set are your base fees: a running offer keeps discounting them. As with a fee edit, a change of the price may cancel the managed-service proposals accepted for the media whose price it changes. When the fees set still list the media above the marketplaces that list the same domain cheaper, they are saved, and `warnings` holds a `saved_above_competitors` warning with the competitive fee of each side and how many marketplaces those are. Send no body, or an empty object.",
+        "description": "Lowers your post fees for the media to the competitive fees Growwer suggests, per link type: on each link type it lowers the post fee that keeps the media from being competitive, only as far as needed, and keeps the other. That fee, when above the highest whole-euro fee that lists the media at least 1 EUR below its cheapest price on the marketplaces Growwer compares with, is lowered to that fee, and a link type that then still does not list the media at least 1 EUR below that price has that fee lowered by 1 EUR, which does. GET /seller/medias/{id} shows, per side, the highest fee this sets on that side as `competitiveFees`, null for a side it lowers on no link type, and the fees it sets on each link type it lowers as `competitiveFeesByLinkType`. Only fees above their suggestion change: a fee is never raised, a cheaper link type keeps its fee, no link type gains a side it did not offer, and a side without a suggestion keeps your fee.\n\nWhen there is no suggestion (Growwer sets the media's prices, it has no recent new-post price Growwer compares it with, it already lists below the price Growwer compares it with, or no fee would bring it below), or your fees already are at or below the suggested ones, nothing changes and the answer is 200 with the media as it is.\n\nThe fees set are your base fees: a running offer keeps discounting them. As with a fee edit, a change of the price may cancel the managed-service proposals accepted for the media whose price it changes. When the fees set still list the media above the marketplaces that list the same domain cheaper, they are saved, and `warnings` holds a `saved_above_competitors` warning with the competitive fee of each side to lower and how many marketplaces those are. Send no body, or an empty object.",
         "operationId": "applySellerMediaCompetitiveFees",
         "parameters": [
           {
@@ -3766,6 +3766,170 @@
           },
           "422": {
             "description": "The body is not empty, or the fees set break a rule of the media edit page (code `validation_failed`). Nothing changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/seller/medias/bulk-create": {
+      "post": {
+        "tags": [
+          "Seller medias"
+        ],
+        "summary": "Register up to 50 medias you sell on",
+        "description": "Registers each media as POST /seller/medias would, with its own consents and background review. The response gives the result of each item in request order. Other items can succeed when one is refused. A registered domain answers 409 for that item, naming the media id only when it is yours. Each item costs one rate-limit unit (including the first, covered by the request). A restricted seller receives 409 and a batch that does not fit both rate windows receives 429, without applying any item. Replay the same batch with the same Idempotency-Key after a timeout, including 504. Retry failed items in a new batch with a new key. Only live read-write keys can use this operation.",
+        "operationId": "bulkCreateSellerMedias",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkSellerMediaCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One result per item, in request order, with the saved media or an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkSellerMediaCreateResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "The key is read-only or in test mode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The seller is restricted or the Idempotency-Key conflicts with a prior request or that request has an unknown outcome.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The batch envelope is invalid. No item was applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/seller/medias/bulk-update": {
+      "post": {
+        "tags": [
+          "Seller medias"
+        ],
+        "summary": "Edit up to 50 medias you sell on",
+        "description": "Saves each media as PATCH /seller/medias/{id} would, with the same changed fields and warnings. The response gives the result of each item in request order. Other items can succeed when one is refused. Send each media id once. Each item costs one rate-limit unit (including the first, covered by the request). If the batch cannot fit in both the key and user windows, it answers 429 without applying any item. Replay the same batch with the same Idempotency-Key after a timeout, including 504. Retry failed items in a new batch with a new key. A restricted seller may edit. Only live read-write keys can use this operation.",
+        "operationId": "bulkUpdateSellerMedias",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkSellerMediaUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One result per item, in request order, with warnings or an error as applicable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkSellerMediaUpdateResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "The key is read-only or in test mode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The Idempotency-Key conflicts with a prior request or that request has an unknown outcome.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The batch envelope is invalid or repeats a media id. No item was applied.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3895,7 +4059,7 @@
           "Seller medias"
         ],
         "summary": "Register a media you sell on",
-        "description": "Registers one of your medias, as the media create page does. The media is created with `state: pending_review` and Growwer reviews it in the background, as for a media registered on the web; GET /seller/medias/{id} shows its state.\n\n- `rootUrl` is the media's root URL; `typology` is `blog` or `press`.\n- `country` and `language` take the codes GET /vocabulary publishes; `topics` and `bannedTopics` take its topic ids, at most 100 each, and no topic may be both; `bannedTopics` left out bans none.\n- `postOffer.pricingOptions` lists every link type you offer for sponsored posts, at least one. Each option needs at least one fee, and every option must offer the same sides (written by you, written by the buyer or Growwer), as the page requires. Each fee is at least 1 EUR, sent in cents.\n- `postOffer.maximumLinks` is how many links a sponsored post may hold, 1 to 4; `postOffer.advertisingLabellingPolicy` whether posts are labelled as advertising, `never` when left out; `postOffer.promotedSocialNetworks` the social networks posts are promoted on, none when left out.\n- `linkAdditionOffer.pricingOptions` lists the link types you offer for adding a link to an existing article; left out, `null` or an empty list offers none.\n- `extraServices` lists the extra services you offer, none when left out. It is sent at the top level, although GET /seller/medias/{id} reads it inside `postOffer`.\n- `acceptMediaPublishingTerms` and `declareMediaOwnership` must be `true`: they accept the media publishing terms and declare that you own or manage the media, as the page's checkboxes do, and are recorded as your consents for the media.\n\nA media registered already, by you or by anyone else, is refused with 409 `media_already_registered`, and each such refusal counts toward a daily limit of refusals (429 `media_duplicate_limit_reached` once reached); medias not registered yet are never limited by it.\n\nTo register many medias, call this operation once per media, each call with its own `Idempotency-Key` and its own answer (201, 409, 422 or 429); there is no batch operation. The request limits apply to the loop as to any calls (600 requests per minute per user and 300 per key), and each 409 `media_already_registered` counts toward the daily limit of refusals as it does for a single call. Retry a call that got no answer with its same `Idempotency-Key`, as for any write.",
+        "description": "Registers one of your medias, as the media create page does. The media is created with `state: pending_review` and Growwer reviews it in the background, as for a media registered on the web; GET /seller/medias/{id} shows its state.\n\n- `rootUrl` is the media's root URL; `typology` is `blog` or `press`.\n- `country` and `language` take the codes GET /vocabulary publishes; `topics` and `bannedTopics` take its topic ids, at most 100 each, and no topic may be both; `bannedTopics` left out bans none.\n- `postOffer.pricingOptions` lists every link type you offer for sponsored posts, at least one. Each option needs at least one fee, and every option must offer the same sides (written by you, written by the buyer or Growwer), as the page requires. Each fee is at least 1 EUR, sent in cents.\n- `postOffer.maximumLinks` is how many links a sponsored post may hold, 1 to 4; `postOffer.advertisingLabellingPolicy` whether posts are labelled as advertising, `never` when left out; `postOffer.promotedSocialNetworks` the social networks posts are promoted on, none when left out.\n- `linkAdditionOffer.pricingOptions` lists the link types you offer for adding a link to an existing article; left out, `null` or an empty list offers none.\n- `extraServices` lists the extra services you offer, none when left out. It is sent at the top level, although GET /seller/medias/{id} reads it inside `postOffer`.\n- `acceptMediaPublishingTerms` and `declareMediaOwnership` must be `true`: they accept the media publishing terms and declare that you own or manage the media, as the page's checkboxes do, and are recorded as your consents for the media.\n\nA media registered already, by you or by anyone else, is refused with 409 `media_already_registered`. `details.mediaId` names it only when it is yours.\n\nTo register up to 50 medias in one request, use POST /seller/medias/bulk-create. Retry a request that got no answer with the same `Idempotency-Key`.",
         "operationId": "createSellerMedia",
         "parameters": [
           {
@@ -3907,268 +4071,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "required": [
-                  "rootUrl",
-                  "typology",
-                  "country",
-                  "language",
-                  "topics",
-                  "postOffer",
-                  "acceptMediaPublishingTerms",
-                  "declareMediaOwnership"
-                ],
-                "properties": {
-                  "rootUrl": {
-                    "type": "string",
-                    "format": "uri",
-                    "example": "https://www.example.com"
-                  },
-                  "typology": {
-                    "type": "string",
-                    "enum": [
-                      "blog",
-                      "press"
-                    ]
-                  },
-                  "country": {
-                    "description": "A country code from GET /vocabulary.",
-                    "type": "string",
-                    "example": "ES"
-                  },
-                  "language": {
-                    "description": "A language code from GET /vocabulary.",
-                    "type": "string",
-                    "example": "es"
-                  },
-                  "topics": {
-                    "description": "Topic ids from GET /vocabulary.",
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    },
-                    "maxItems": 100,
-                    "minItems": 1,
-                    "uniqueItems": true
-                  },
-                  "bannedTopics": {
-                    "description": "The topic ids from GET /vocabulary the media refuses.",
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    },
-                    "maxItems": 100,
-                    "uniqueItems": true
-                  },
-                  "postOffer": {
-                    "required": [
-                      "pricingOptions",
-                      "maximumLinks"
-                    ],
-                    "properties": {
-                      "pricingOptions": {
-                        "type": "array",
-                        "items": {
-                          "required": [
-                            "linkType"
-                          ],
-                          "properties": {
-                            "linkType": {
-                              "type": "string",
-                              "enum": [
-                                "dofollow",
-                                "nofollow",
-                                "citation"
-                              ]
-                            },
-                            "feeWhenSellerWritesPost": {
-                              "description": "What you are paid for a post you write; null or left out when you do not offer it.",
-                              "allOf": [
-                                {
-                                  "$ref": "#/components/schemas/MoneyOrNull"
-                                }
-                              ]
-                            },
-                            "feeWhenSellerDoesNotWritePost": {
-                              "description": "What you are paid for a post the buyer or Growwer writes; null or left out when you do not offer it.",
-                              "allOf": [
-                                {
-                                  "$ref": "#/components/schemas/MoneyOrNull"
-                                }
-                              ]
-                            }
-                          },
-                          "type": "object"
-                        },
-                        "minItems": 1
-                      },
-                      "maximumLinks": {
-                        "type": "integer",
-                        "maximum": 4,
-                        "minimum": 1
-                      },
-                      "advertisingLabellingPolicy": {
-                        "type": "string",
-                        "enum": [
-                          "always",
-                          "never"
-                        ]
-                      },
-                      "promotedSocialNetworks": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "enum": [
-                            "twitter",
-                            "instagram",
-                            "facebook",
-                            "pinterest",
-                            "tumblr",
-                            "newsletter"
-                          ]
-                        },
-                        "uniqueItems": true
-                      }
-                    },
-                    "type": "object",
-                    "additionalProperties": false
-                  },
-                  "linkAdditionOffer": {
-                    "required": [
-                      "pricingOptions"
-                    ],
-                    "properties": {
-                      "pricingOptions": {
-                        "type": "array",
-                        "items": {
-                          "required": [
-                            "linkType",
-                            "fee"
-                          ],
-                          "properties": {
-                            "linkType": {
-                              "type": "string",
-                              "enum": [
-                                "dofollow",
-                                "nofollow",
-                                "citation"
-                              ]
-                            },
-                            "fee": {
-                              "description": "Your base fee for adding a link of this type.",
-                              "allOf": [
-                                {
-                                  "$ref": "#/components/schemas/Money"
-                                }
-                              ]
-                            }
-                          },
-                          "type": "object"
-                        }
-                      }
-                    },
-                    "type": "object",
-                    "nullable": true,
-                    "additionalProperties": false
-                  },
-                  "extraServices": {
-                    "type": "array",
-                    "items": {
-                      "required": [
-                        "name",
-                        "cost"
-                      ],
-                      "properties": {
-                        "name": {
-                          "type": "string",
-                          "enum": [
-                            "list_on_homepage",
-                            "extra_charge_for_sensitive_topic"
-                          ]
-                        },
-                        "cost": {
-                          "description": "What you are paid for the extra service.",
-                          "allOf": [
-                            {
-                              "$ref": "#/components/schemas/Money"
-                            }
-                          ]
-                        }
-                      },
-                      "type": "object"
-                    }
-                  },
-                  "acceptMediaPublishingTerms": {
-                    "description": "Must be true: you accept the media publishing terms.",
-                    "type": "boolean",
-                    "enum": [
-                      true
-                    ]
-                  },
-                  "declareMediaOwnership": {
-                    "description": "Must be true: you own or manage this media.",
-                    "type": "boolean",
-                    "enum": [
-                      true
-                    ]
-                  }
-                },
-                "type": "object",
-                "additionalProperties": false
-              },
-              "example": {
-                "rootUrl": "https://www.example.com",
-                "typology": "blog",
-                "country": "ES",
-                "language": "es",
-                "topics": [
-                  3,
-                  7
-                ],
-                "bannedTopics": [
-                  12
-                ],
-                "postOffer": {
-                  "pricingOptions": [
-                    {
-                      "linkType": "dofollow",
-                      "feeWhenSellerWritesPost": {
-                        "amount": 12000,
-                        "currency": "EUR"
-                      },
-                      "feeWhenSellerDoesNotWritePost": {
-                        "amount": 10000,
-                        "currency": "EUR"
-                      }
-                    }
-                  ],
-                  "maximumLinks": 2,
-                  "advertisingLabellingPolicy": "always",
-                  "promotedSocialNetworks": [
-                    "twitter"
-                  ]
-                },
-                "linkAdditionOffer": {
-                  "pricingOptions": [
-                    {
-                      "linkType": "dofollow",
-                      "fee": {
-                        "amount": 6000,
-                        "currency": "EUR"
-                      }
-                    }
-                  ]
-                },
-                "extraServices": [
-                  {
-                    "name": "list_on_homepage",
-                    "cost": {
-                      "amount": 5000,
-                      "currency": "EUR"
-                    }
-                  }
-                ],
-                "acceptMediaPublishingTerms": true,
-                "declareMediaOwnership": true
+                "$ref": "#/components/schemas/CreateSellerMediaRequest"
               }
             }
           }
@@ -4209,7 +4112,7 @@
             }
           },
           "409": {
-            "description": "Nothing was registered: your seller account is restricted (code `seller_restricted`); or the media is registered already (code `media_already_registered`), with `details.mediaId` naming it only when it is yours, and the refusal counts toward the daily limit of such refusals; or the `Idempotency-Key` conflicts (codes `idempotency_key_reused`, `idempotency_request_in_progress`, `idempotency_outcome_unknown`).",
+            "description": "Nothing was registered: your seller account is restricted (code `seller_restricted`); or the media is registered already (code `media_already_registered`), with `details.mediaId` naming it only when it is yours; or the `Idempotency-Key` conflicts (codes `idempotency_key_reused`, `idempotency_request_in_progress`, `idempotency_outcome_unknown`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4219,7 +4122,7 @@
             }
           },
           "422": {
-            "description": "The body is not valid (code `validation_failed`): `details.fields` names each field by its path in the body, such as `postOffer.pricingOptions.0.feeWhenSellerWritesPost` or `topics.1`, with the rule the media create page applies. Nothing was registered, and the refusal does not count toward the daily limit of `media_already_registered` refusals.",
+            "description": "The body is not valid (code `validation_failed`): `details.fields` names each field by its path in the body, such as `postOffer.pricingOptions.0.feeWhenSellerWritesPost` or `topics.1`, with the rule the media create page applies. Nothing was registered.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4357,7 +4260,7 @@
           "Seller medias"
         ],
         "summary": "Edit the offer of a media you sell on",
-        "description": "Sets the fees, extra services, typology and post offer characteristics of one of your medias, as the media edit page saves them. Send only the fields you change: a field you send replaces that field wholly, a field you leave out stays as it is, inside `postOffer` too (sending only `postOffer.maximumLinks` keeps your fees).\n\n- `typology` is `blog` or `press`.\n- `postOffer.pricingOptions` lists every link type you offer for sponsored posts, at least one. A link type you leave out is no longer offered. Each option needs at least one fee, and every option must offer the same sides (written by you, written by the buyer or Growwer), as the page requires. Each fee is at least 1 EUR.\n- `postOffer.maximumLinks` is how many links a sponsored post may hold, 1 to 4; `postOffer.advertisingLabellingPolicy` whether posts are labelled as advertising (`always` or `never`); `postOffer.promotedSocialNetworks` the full list of social networks posts are promoted on, each once (an empty list for none).\n- `linkAdditionOffer.pricingOptions` lists the link types you offer for adding a link to an existing article; `null` or an empty list stops offering link additions.\n- `extraServices` is the full list of extra services you offer; an empty list removes them all. It is sent at the top level, although GET /seller/medias/{id} reads it inside `postOffer`.\n\nThe fees are your base fees, the ones GET /seller/medias/{id} returns: while an offer runs, its discount keeps applying on top of them, and `currentCost` shows the result. `currentCost` may be sent back as read and is ignored. Country, language, topics and comments are not edited here.\n\nAs on the page, a change of the post offer's price may cancel the managed-service proposals accepted for the media whose price it changes. Your fees are always saved, a raise included. When they list the media above the marketplaces that list the same domain cheaper and some fee would list it under them, the 200 carries a `saved_above_competitors` warning in `warnings`, with the competitive fee of each side and how many marketplaces those are. When such a save raises a fee, or adds a side or a link type, the warning is `saved_not_recommended` instead, with the same details: the media is not recommended in buyers' projects while it lists above them, and stays in the catalogue. A restricted seller account may edit its offer.",
+        "description": "Sets the fees, extra services, typology and post offer characteristics of one of your medias, as the media edit page saves them. Send only the fields you change: a field you send replaces that field wholly, a field you leave out stays as it is, inside `postOffer` too (sending only `postOffer.maximumLinks` keeps your fees).\n\n- `typology` is `blog` or `press`.\n- `postOffer.pricingOptions` lists every link type you offer for sponsored posts, at least one. A link type you leave out is no longer offered. Each option needs at least one fee, and every option must offer the same sides (written by you, written by the buyer or Growwer), as the page requires. Each fee is at least 1 EUR.\n- `postOffer.maximumLinks` is how many links a sponsored post may hold, 1 to 4; `postOffer.advertisingLabellingPolicy` whether posts are labelled as advertising (`always` or `never`); `postOffer.promotedSocialNetworks` the full list of social networks posts are promoted on, each once (an empty list for none).\n- `linkAdditionOffer.pricingOptions` lists the link types you offer for adding a link to an existing article; `null` or an empty list stops offering link additions.\n- `extraServices` is the full list of extra services you offer; an empty list removes them all. It is sent at the top level, although GET /seller/medias/{id} reads it inside `postOffer`.\n\nThe fees are your base fees, the ones GET /seller/medias/{id} returns: while an offer runs, its discount keeps applying on top of them, and `currentCost` shows the result. `currentCost` may be sent back as read and is ignored. Country, language, topics and comments are not edited here.\n\nAdding a post offer pricing option or changing its fees can cancel accepted managed-service proposals on this media whose price rose or whose service is no longer offered. When the save triggers these cancellations, `saved_cancels_accepted_proposals` gives their number in `details.count`, without identifying them. Your fees are always saved, a raise included. When they list the media above the marketplaces that list the same domain cheaper and some fee would list it under them, the 200 carries a `saved_above_competitors` warning in `warnings`, with the competitive fee of each side to lower and how many marketplaces those are. When such a save raises a fee, or adds a side or a link type, the warning is `saved_not_recommended` instead, with the same details: the media is not recommended in buyers' projects while it lists above them, and stays in the catalogue. A restricted seller account may edit its offer.",
         "operationId": "updateSellerMedia",
         "parameters": [
           {
@@ -4378,203 +4281,14 @@
           "content": {
             "application/json": {
               "schema": {
-                "properties": {
-                  "typology": {
-                    "type": "string",
-                    "enum": [
-                      "blog",
-                      "press"
-                    ]
-                  },
-                  "postOffer": {
-                    "properties": {
-                      "pricingOptions": {
-                        "type": "array",
-                        "items": {
-                          "required": [
-                            "linkType"
-                          ],
-                          "properties": {
-                            "linkType": {
-                              "type": "string",
-                              "enum": [
-                                "dofollow",
-                                "nofollow",
-                                "citation"
-                              ]
-                            },
-                            "feeWhenSellerWritesPost": {
-                              "description": "What you are paid for a post you write; null or left out when you do not offer it.",
-                              "allOf": [
-                                {
-                                  "$ref": "#/components/schemas/MoneyOrNull"
-                                }
-                              ]
-                            },
-                            "feeWhenSellerDoesNotWritePost": {
-                              "description": "What you are paid for a post the buyer or Growwer writes; null or left out when you do not offer it.",
-                              "allOf": [
-                                {
-                                  "$ref": "#/components/schemas/MoneyOrNull"
-                                }
-                              ]
-                            }
-                          },
-                          "type": "object"
-                        },
-                        "minItems": 1
-                      },
-                      "maximumLinks": {
-                        "type": "integer",
-                        "maximum": 4,
-                        "minimum": 1
-                      },
-                      "advertisingLabellingPolicy": {
-                        "type": "string",
-                        "enum": [
-                          "always",
-                          "never"
-                        ]
-                      },
-                      "promotedSocialNetworks": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "enum": [
-                            "twitter",
-                            "instagram",
-                            "facebook",
-                            "pinterest",
-                            "tumblr",
-                            "newsletter"
-                          ]
-                        },
-                        "uniqueItems": true
-                      }
-                    },
-                    "type": "object",
-                    "additionalProperties": false
-                  },
-                  "linkAdditionOffer": {
-                    "required": [
-                      "pricingOptions"
-                    ],
-                    "properties": {
-                      "pricingOptions": {
-                        "type": "array",
-                        "items": {
-                          "required": [
-                            "linkType",
-                            "fee"
-                          ],
-                          "properties": {
-                            "linkType": {
-                              "type": "string",
-                              "enum": [
-                                "dofollow",
-                                "nofollow",
-                                "citation"
-                              ]
-                            },
-                            "fee": {
-                              "description": "Your base fee for adding a link of this type.",
-                              "allOf": [
-                                {
-                                  "$ref": "#/components/schemas/Money"
-                                }
-                              ]
-                            }
-                          },
-                          "type": "object"
-                        }
-                      }
-                    },
-                    "type": "object",
-                    "nullable": true,
-                    "additionalProperties": false
-                  },
-                  "extraServices": {
-                    "type": "array",
-                    "items": {
-                      "required": [
-                        "name",
-                        "cost"
-                      ],
-                      "properties": {
-                        "name": {
-                          "type": "string",
-                          "enum": [
-                            "list_on_homepage",
-                            "extra_charge_for_sensitive_topic"
-                          ]
-                        },
-                        "cost": {
-                          "description": "What you are paid for the extra service.",
-                          "allOf": [
-                            {
-                              "$ref": "#/components/schemas/Money"
-                            }
-                          ]
-                        }
-                      },
-                      "type": "object"
-                    }
-                  }
-                },
-                "type": "object",
-                "additionalProperties": false
-              },
-              "example": {
-                "typology": "blog",
-                "postOffer": {
-                  "maximumLinks": 2,
-                  "advertisingLabellingPolicy": "always",
-                  "promotedSocialNetworks": [
-                    "twitter",
-                    "newsletter"
-                  ],
-                  "pricingOptions": [
-                    {
-                      "linkType": "dofollow",
-                      "feeWhenSellerWritesPost": {
-                        "amount": 12000,
-                        "currency": "EUR"
-                      },
-                      "feeWhenSellerDoesNotWritePost": {
-                        "amount": 10000,
-                        "currency": "EUR"
-                      }
-                    },
-                    {
-                      "linkType": "nofollow",
-                      "feeWhenSellerWritesPost": {
-                        "amount": 9000,
-                        "currency": "EUR"
-                      },
-                      "feeWhenSellerDoesNotWritePost": {
-                        "amount": 7000,
-                        "currency": "EUR"
-                      }
-                    }
-                  ]
-                },
-                "linkAdditionOffer": null,
-                "extraServices": [
-                  {
-                    "name": "list_on_homepage",
-                    "cost": {
-                      "amount": 5000,
-                      "currency": "EUR"
-                    }
-                  }
-                ]
+                "$ref": "#/components/schemas/SellerMediaEdit"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "The media, with the changes saved, and `warnings`: one `saved_above_competitors` when it still lists above the marketplaces that list the same domain cheaper and some fee would list it under them, `saved_not_recommended` instead when the save raised a fee or added a side or a link type, none otherwise.",
+            "description": "The media, with the changes saved, and `warnings`. When the save will cancel accepted managed-service proposals, `saved_cancels_accepted_proposals` gives the number in `details.count`. A competition warning can also appear: `saved_above_competitors` when it still lists above the marketplaces that list the same domain cheaper and some fee would list it under them, or `saved_not_recommended` when that save raised a fee or added a side or link type.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8007,7 +7721,7 @@
             "nullable": true
           },
           "competitiveFees": {
-            "description": "The post fees Growwer suggests to sell more, as the seller media pages do, or null when it suggests none: for each side, the highest fee POST /seller/medias/{id}/apply-competitive-fees would set on that side, else null. The apply lowers, per link type, a fee above the highest whole-euro fee that lists the media at least 1 EUR below its cheapest price on the marketplaces Growwer compares with to that fee, and lowers by 1 EUR one fee of a link type that then still does not list the media at least 1 EUR below that price. It never raises a fee. Where it lowers several link types, this is the highest per side across them, so a link type's own new fee can be lower: `competitiveFeesByLinkType` gives the fees the apply sets on each link type.",
+            "description": "The post fees Growwer suggests to sell more, as the seller media pages do, or null when it suggests none: for each side, the highest fee POST /seller/medias/{id}/apply-competitive-fees would set on that side, else null. The apply lowers, per link type, the post fee that keeps the media from being competitive, only as far as needed, and keeps the other: that fee, when above the highest whole-euro fee that lists the media at least 1 EUR below its cheapest price on the marketplaces Growwer compares with, is lowered to that fee, and lowered by 1 EUR on a link type that then still does not list the media at least 1 EUR below that price. It never raises a fee. Where it lowers several link types, this is the highest per side across them, so a link type's own new fee can be lower: `competitiveFeesByLinkType` gives the fees the apply sets on each link type.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/SellerFeesOrNull"
@@ -8073,7 +7787,7 @@
             ],
             "properties": {
               "warnings": {
-                "description": "What the save left to know, empty when nothing. `saved_above_competitors`: the fees were saved, but the media still lists above the marketplaces that list the same domain cheaper, and some fee would list it under them. `saved_not_recommended`: the same, for a save that raised a fee or added a side or link type: the media is not recommended in buyers' projects while it lists above them, and stays in the catalogue. `details.competitiveFees` holds the highest fee of each side that lists it under them (`feeWhenSellerWritesPost`, `feeWhenSellerDoesNotWritePost`, null when none does or the media does not offer that side) and `details.competitorCount` how many marketplaces those are, never which nor their prices.",
+                "description": "Warnings about the save, empty when there are none. `saved_above_competitors`: the fees were saved, but the media still lists above the marketplaces that list the same domain cheaper, and some fee would list it under them. `saved_not_recommended`: the same, for a save that raised a fee or added a side or link type: the media is not recommended in buyers' projects while it lists above them, and stays in the catalogue. For either competition warning, `details.competitiveFees` holds the highest fee of each side that lists it under them (`feeWhenSellerWritesPost`, `feeWhenSellerDoesNotWritePost`, null when none does, the media does not offer that side, or no fee of that side keeps the media from being competitive, so that none needs lowering) and `details.competitorCount` how many marketplaces those are, never which nor their prices. On PATCH and bulk update, `saved_cancels_accepted_proposals` may also appear with `details.count`, the number of accepted managed-service proposals this save will cancel within a few minutes.",
                 "type": "array",
                 "items": {
                   "required": [
@@ -8086,7 +7800,8 @@
                       "type": "string",
                       "enum": [
                         "saved_above_competitors",
-                        "saved_not_recommended"
+                        "saved_not_recommended",
+                        "saved_cancels_accepted_proposals"
                       ]
                     },
                     "message": {
@@ -8094,10 +7809,6 @@
                       "example": "Saved. The media still lists above the marketplaces that list the same domain cheaper. Setting the fees at most at the competitive fees in details lists it under them."
                     },
                     "details": {
-                      "required": [
-                        "competitiveFees",
-                        "competitorCount"
-                      ],
                       "properties": {
                         "competitiveFees": {
                           "required": [
@@ -8117,6 +7828,11 @@
                         "competitorCount": {
                           "type": "integer",
                           "example": 1
+                        },
+                        "count": {
+                          "description": "Number of accepted managed-service proposals the save will cancel. Present for saved_cancels_accepted_proposals.",
+                          "type": "integer",
+                          "minimum": 1
                         }
                       },
                       "type": "object"
@@ -8129,6 +7845,1495 @@
             "type": "object"
           }
         ]
+      },
+      "SellerMediaEdit": {
+        "properties": {
+          "typology": {
+            "type": "string",
+            "enum": [
+              "blog",
+              "press"
+            ]
+          },
+          "postOffer": {
+            "properties": {
+              "pricingOptions": {
+                "type": "array",
+                "items": {
+                  "required": [
+                    "linkType"
+                  ],
+                  "properties": {
+                    "linkType": {
+                      "type": "string",
+                      "enum": [
+                        "dofollow",
+                        "nofollow",
+                        "citation"
+                      ]
+                    },
+                    "feeWhenSellerWritesPost": {
+                      "description": "What you are paid for a post you write. Set null or omit when you do not offer it.",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/MoneyOrNull"
+                        }
+                      ]
+                    },
+                    "feeWhenSellerDoesNotWritePost": {
+                      "description": "What you are paid for a post the buyer or Growwer writes. Set null or omit when you do not offer it.",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/MoneyOrNull"
+                        }
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                "minItems": 1
+              },
+              "maximumLinks": {
+                "type": "integer",
+                "maximum": 4,
+                "minimum": 1
+              },
+              "advertisingLabellingPolicy": {
+                "type": "string",
+                "enum": [
+                  "always",
+                  "never"
+                ]
+              },
+              "promotedSocialNetworks": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "twitter",
+                    "instagram",
+                    "facebook",
+                    "pinterest",
+                    "tumblr",
+                    "newsletter"
+                  ]
+                },
+                "uniqueItems": true
+              }
+            },
+            "type": "object",
+            "additionalProperties": false
+          },
+          "linkAdditionOffer": {
+            "required": [
+              "pricingOptions"
+            ],
+            "properties": {
+              "pricingOptions": {
+                "type": "array",
+                "items": {
+                  "required": [
+                    "linkType",
+                    "fee"
+                  ],
+                  "properties": {
+                    "linkType": {
+                      "type": "string",
+                      "enum": [
+                        "dofollow",
+                        "nofollow",
+                        "citation"
+                      ]
+                    },
+                    "fee": {
+                      "description": "Your base fee for adding a link of this type.",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Money"
+                        }
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": false
+          },
+          "extraServices": {
+            "type": "array",
+            "items": {
+              "required": [
+                "name",
+                "cost"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "enum": [
+                    "list_on_homepage",
+                    "extra_charge_for_sensitive_topic"
+                  ]
+                },
+                "cost": {
+                  "description": "What you are paid for the extra service.",
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Money"
+                    }
+                  ]
+                }
+              },
+              "type": "object"
+            }
+          }
+        },
+        "type": "object",
+        "example": {
+          "typology": "blog",
+          "postOffer": {
+            "maximumLinks": 2,
+            "advertisingLabellingPolicy": "always",
+            "promotedSocialNetworks": [
+              "twitter",
+              "newsletter"
+            ],
+            "pricingOptions": [
+              {
+                "linkType": "dofollow",
+                "feeWhenSellerWritesPost": {
+                  "amount": 12000,
+                  "currency": "EUR"
+                },
+                "feeWhenSellerDoesNotWritePost": {
+                  "amount": 10000,
+                  "currency": "EUR"
+                }
+              },
+              {
+                "linkType": "nofollow",
+                "feeWhenSellerWritesPost": {
+                  "amount": 9000,
+                  "currency": "EUR"
+                },
+                "feeWhenSellerDoesNotWritePost": {
+                  "amount": 7000,
+                  "currency": "EUR"
+                }
+              }
+            ]
+          },
+          "linkAdditionOffer": null,
+          "extraServices": [
+            {
+              "name": "list_on_homepage",
+              "cost": {
+                "amount": 5000,
+                "currency": "EUR"
+              }
+            }
+          ]
+        },
+        "additionalProperties": false
+      },
+      "CreateSellerMediaRequest": {
+        "required": [
+          "rootUrl",
+          "typology",
+          "country",
+          "language",
+          "topics",
+          "postOffer",
+          "acceptMediaPublishingTerms",
+          "declareMediaOwnership"
+        ],
+        "properties": {
+          "rootUrl": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://www.example.com"
+          },
+          "typology": {
+            "type": "string",
+            "enum": [
+              "blog",
+              "press"
+            ]
+          },
+          "country": {
+            "description": "A country code from GET /vocabulary.",
+            "type": "string",
+            "example": "ES"
+          },
+          "language": {
+            "description": "A language code from GET /vocabulary.",
+            "type": "string",
+            "example": "es"
+          },
+          "topics": {
+            "description": "Topic ids from GET /vocabulary.",
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "bannedTopics": {
+            "description": "The topic ids from GET /vocabulary the media refuses.",
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 100,
+            "uniqueItems": true
+          },
+          "postOffer": {
+            "required": [
+              "pricingOptions",
+              "maximumLinks"
+            ],
+            "properties": {
+              "pricingOptions": {
+                "type": "array",
+                "items": {
+                  "required": [
+                    "linkType"
+                  ],
+                  "properties": {
+                    "linkType": {
+                      "type": "string",
+                      "enum": [
+                        "dofollow",
+                        "nofollow",
+                        "citation"
+                      ]
+                    },
+                    "feeWhenSellerWritesPost": {
+                      "description": "What you are paid for a post you write; null or left out when you do not offer it.",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/MoneyOrNull"
+                        }
+                      ]
+                    },
+                    "feeWhenSellerDoesNotWritePost": {
+                      "description": "What you are paid for a post the buyer or Growwer writes; null or left out when you do not offer it.",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/MoneyOrNull"
+                        }
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                "minItems": 1
+              },
+              "maximumLinks": {
+                "type": "integer",
+                "maximum": 4,
+                "minimum": 1
+              },
+              "advertisingLabellingPolicy": {
+                "type": "string",
+                "enum": [
+                  "always",
+                  "never"
+                ]
+              },
+              "promotedSocialNetworks": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "twitter",
+                    "instagram",
+                    "facebook",
+                    "pinterest",
+                    "tumblr",
+                    "newsletter"
+                  ]
+                },
+                "uniqueItems": true
+              }
+            },
+            "type": "object",
+            "additionalProperties": false
+          },
+          "linkAdditionOffer": {
+            "required": [
+              "pricingOptions"
+            ],
+            "properties": {
+              "pricingOptions": {
+                "type": "array",
+                "items": {
+                  "required": [
+                    "linkType",
+                    "fee"
+                  ],
+                  "properties": {
+                    "linkType": {
+                      "type": "string",
+                      "enum": [
+                        "dofollow",
+                        "nofollow",
+                        "citation"
+                      ]
+                    },
+                    "fee": {
+                      "description": "Your base fee for adding a link of this type.",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Money"
+                        }
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": false
+          },
+          "extraServices": {
+            "type": "array",
+            "items": {
+              "required": [
+                "name",
+                "cost"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "enum": [
+                    "list_on_homepage",
+                    "extra_charge_for_sensitive_topic"
+                  ]
+                },
+                "cost": {
+                  "description": "What you are paid for the extra service.",
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Money"
+                    }
+                  ]
+                }
+              },
+              "type": "object"
+            }
+          },
+          "acceptMediaPublishingTerms": {
+            "description": "Must be true: you accept the media publishing terms.",
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "declareMediaOwnership": {
+            "description": "Must be true: you own or manage this media.",
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "type": "object",
+        "example": {
+          "rootUrl": "https://www.example.com",
+          "typology": "blog",
+          "country": "ES",
+          "language": "es",
+          "topics": [
+            3,
+            7
+          ],
+          "bannedTopics": [
+            12
+          ],
+          "postOffer": {
+            "pricingOptions": [
+              {
+                "linkType": "dofollow",
+                "feeWhenSellerWritesPost": {
+                  "amount": 12000,
+                  "currency": "EUR"
+                },
+                "feeWhenSellerDoesNotWritePost": {
+                  "amount": 10000,
+                  "currency": "EUR"
+                }
+              }
+            ],
+            "maximumLinks": 2,
+            "advertisingLabellingPolicy": "always",
+            "promotedSocialNetworks": [
+              "twitter"
+            ]
+          },
+          "linkAdditionOffer": {
+            "pricingOptions": [
+              {
+                "linkType": "dofollow",
+                "fee": {
+                  "amount": 6000,
+                  "currency": "EUR"
+                }
+              }
+            ]
+          },
+          "extraServices": [
+            {
+              "name": "list_on_homepage",
+              "cost": {
+                "amount": 5000,
+                "currency": "EUR"
+              }
+            }
+          ],
+          "acceptMediaPublishingTerms": true,
+          "declareMediaOwnership": true
+        },
+        "additionalProperties": false
+      },
+      "BulkSellerMediaCreate": {
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateSellerMediaRequest"
+            },
+            "maxItems": 50,
+            "minItems": 1
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "BulkSellerMediaUpdate": {
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BulkSellerMediaUpdateItem"
+            },
+            "maxItems": 50,
+            "minItems": 1
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "BulkSellerMediaUpdateItem": {
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "typology": {
+            "type": "string",
+            "enum": [
+              "blog",
+              "press"
+            ]
+          },
+          "postOffer": {
+            "properties": {
+              "pricingOptions": {
+                "type": "array",
+                "items": {
+                  "required": [
+                    "linkType"
+                  ],
+                  "properties": {
+                    "linkType": {
+                      "type": "string",
+                      "enum": [
+                        "dofollow",
+                        "nofollow",
+                        "citation"
+                      ]
+                    },
+                    "feeWhenSellerWritesPost": {
+                      "description": "What you are paid for a post you write. Set null or omit when you do not offer it.",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/MoneyOrNull"
+                        }
+                      ]
+                    },
+                    "feeWhenSellerDoesNotWritePost": {
+                      "description": "What you are paid for a post the buyer or Growwer writes. Set null or omit when you do not offer it.",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/MoneyOrNull"
+                        }
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                "minItems": 1
+              },
+              "maximumLinks": {
+                "type": "integer",
+                "maximum": 4,
+                "minimum": 1
+              },
+              "advertisingLabellingPolicy": {
+                "type": "string",
+                "enum": [
+                  "always",
+                  "never"
+                ]
+              },
+              "promotedSocialNetworks": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "twitter",
+                    "instagram",
+                    "facebook",
+                    "pinterest",
+                    "tumblr",
+                    "newsletter"
+                  ]
+                },
+                "uniqueItems": true
+              }
+            },
+            "type": "object",
+            "additionalProperties": false
+          },
+          "linkAdditionOffer": {
+            "required": [
+              "pricingOptions"
+            ],
+            "properties": {
+              "pricingOptions": {
+                "type": "array",
+                "items": {
+                  "required": [
+                    "linkType",
+                    "fee"
+                  ],
+                  "properties": {
+                    "linkType": {
+                      "type": "string",
+                      "enum": [
+                        "dofollow",
+                        "nofollow",
+                        "citation"
+                      ]
+                    },
+                    "fee": {
+                      "description": "Your base fee for adding a link of this type.",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Money"
+                        }
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": false
+          },
+          "extraServices": {
+            "type": "array",
+            "items": {
+              "required": [
+                "name",
+                "cost"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "enum": [
+                    "list_on_homepage",
+                    "extra_charge_for_sensitive_topic"
+                  ]
+                },
+                "cost": {
+                  "description": "What you are paid for the extra service.",
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Money"
+                    }
+                  ]
+                }
+              },
+              "type": "object"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "BulkSellerMediaUpdateResult": {
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "description": "Results in request order. Each item reports the status its single-media request would return.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BulkSellerMediaUpdateItemResult"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "BulkSellerMediaUpdateItemResult": {
+        "required": [
+          "index",
+          "status",
+          "media",
+          "warnings",
+          "error"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "description": "HTTP status of the item, such as 200, 404, 422 or 500.",
+            "type": "integer"
+          },
+          "media": {
+            "description": "The saved media, or null when the item failed.",
+            "required": [
+              "id",
+              "domain",
+              "url",
+              "typology",
+              "state",
+              "deactivationStrikes",
+              "country",
+              "language",
+              "topics",
+              "bannedTopics",
+              "providerComments",
+              "publicationRate",
+              "averageDaysToPublication",
+              "numPublishedOrders",
+              "onHoliday",
+              "flashOffer",
+              "postOffer",
+              "linkAdditionOffer",
+              "competitiveFees",
+              "competitiveFeesByLinkType",
+              "createdAt"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "domain": {
+                "type": "string",
+                "example": "example.com"
+              },
+              "url": {
+                "description": "The media's root URL.",
+                "type": "string"
+              },
+              "typology": {
+                "type": "string",
+                "enum": [
+                  "blog",
+                  "press"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "analyzing",
+                  "pending_review",
+                  "active",
+                  "deactivated"
+                ]
+              },
+              "deactivationStrikes": {
+                "description": "How many times the media was deactivated for not publishing.",
+                "type": "integer"
+              },
+              "country": {
+                "description": "A country code, as in GET /vocabulary, or null for none.",
+                "type": "string",
+                "nullable": true
+              },
+              "language": {
+                "description": "A language code, as in GET /vocabulary.",
+                "type": "string"
+              },
+              "topics": {
+                "description": "Topic ids, as in GET /vocabulary.",
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "bannedTopics": {
+                "description": "The topic ids the media refuses, as in GET /vocabulary.",
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "providerComments": {
+                "description": "Your notes for buyers, or null for none.",
+                "type": "string",
+                "nullable": true
+              },
+              "publicationRate": {
+                "description": "The share of the media's orders that were published, in percent, or null without orders.",
+                "type": "integer",
+                "nullable": true
+              },
+              "averageDaysToPublication": {
+                "description": "The average days from order to publication, or null without published orders.",
+                "type": "integer",
+                "nullable": true
+              },
+              "numPublishedOrders": {
+                "type": "integer"
+              },
+              "onHoliday": {
+                "type": "boolean"
+              },
+              "flashOffer": {
+                "description": "The offer running, a time-limited discount, or null. Its discount is in `currentCost`, never in the fees.",
+                "required": [
+                  "discountPercent",
+                  "endsAt"
+                ],
+                "properties": {
+                  "discountPercent": {
+                    "type": "integer"
+                  },
+                  "endsAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "type": "object",
+                "nullable": true
+              },
+              "postOffer": {
+                "required": [
+                  "pricingOptions",
+                  "maximumLinks",
+                  "advertisingLabellingPolicy",
+                  "promotedSocialNetworks",
+                  "extraServices"
+                ],
+                "properties": {
+                  "pricingOptions": {
+                    "description": "One entry per link type you offer.",
+                    "type": "array",
+                    "items": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/SellerFees"
+                        },
+                        {
+                          "required": [
+                            "linkType",
+                            "currentCost"
+                          ],
+                          "properties": {
+                            "linkType": {
+                              "type": "string",
+                              "enum": [
+                                "dofollow",
+                                "nofollow",
+                                "citation"
+                              ]
+                            },
+                            "currentCost": {
+                              "description": "What you are paid now for the link type, the discount of a running offer (`flashOffer`) included; read-only. Null when the link type has no current pricing.",
+                              "allOf": [
+                                {
+                                  "$ref": "#/components/schemas/MoneyOrNull"
+                                }
+                              ]
+                            }
+                          },
+                          "type": "object"
+                        }
+                      ]
+                    }
+                  },
+                  "maximumLinks": {
+                    "description": "How many links a sponsored post may hold, 1 to 4.",
+                    "type": "integer"
+                  },
+                  "advertisingLabellingPolicy": {
+                    "description": "Whether sponsored posts are labelled as advertising.",
+                    "type": "string",
+                    "enum": [
+                      "always",
+                      "never"
+                    ]
+                  },
+                  "promotedSocialNetworks": {
+                    "description": "The social networks sponsored posts are promoted on.",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "twitter",
+                        "instagram",
+                        "facebook",
+                        "pinterest",
+                        "tumblr",
+                        "newsletter"
+                      ]
+                    }
+                  },
+                  "extraServices": {
+                    "description": "Read here, but PATCH /seller/medias/{id} and POST /seller/medias take it at the top level of the body.",
+                    "type": "array",
+                    "items": {
+                      "required": [
+                        "name",
+                        "cost"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "enum": [
+                            "list_on_homepage",
+                            "extra_charge_for_sensitive_topic"
+                          ]
+                        },
+                        "cost": {
+                          "description": "What you are paid for the extra service.",
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/Money"
+                            }
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                },
+                "type": "object"
+              },
+              "linkAdditionOffer": {
+                "description": "Adding a link to an existing article, or null when you do not offer it.",
+                "required": [
+                  "pricingOptions"
+                ],
+                "properties": {
+                  "pricingOptions": {
+                    "type": "array",
+                    "items": {
+                      "required": [
+                        "linkType",
+                        "fee",
+                        "currentCost"
+                      ],
+                      "properties": {
+                        "linkType": {
+                          "type": "string",
+                          "enum": [
+                            "dofollow",
+                            "nofollow",
+                            "citation"
+                          ]
+                        },
+                        "fee": {
+                          "description": "Your base fee for the link type.",
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/Money"
+                            }
+                          ]
+                        },
+                        "currentCost": {
+                          "description": "What you are paid now for the link type, the discount of a running offer (`flashOffer`) included; read-only.",
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/MoneyOrNull"
+                            }
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                },
+                "type": "object",
+                "nullable": true
+              },
+              "competitiveFees": {
+                "description": "The post fees Growwer suggests to sell more, as the seller media pages do, or null when it suggests none: for each side, the highest fee POST /seller/medias/{id}/apply-competitive-fees would set on that side, else null. The apply lowers, per link type, the post fee that keeps the media from being competitive, only as far as needed, and keeps the other: that fee, when above the highest whole-euro fee that lists the media at least 1 EUR below its cheapest price on the marketplaces Growwer compares with, is lowered to that fee, and lowered by 1 EUR on a link type that then still does not list the media at least 1 EUR below that price. It never raises a fee. Where it lowers several link types, this is the highest per side across them, so a link type's own new fee can be lower: `competitiveFeesByLinkType` gives the fees the apply sets on each link type.",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SellerFeesOrNull"
+                  }
+                ]
+              },
+              "competitiveFeesByLinkType": {
+                "description": "The fees POST /seller/medias/{id}/apply-competitive-fees would set, per link type: one entry per link type it lowers, in the order dofollow, nofollow, citation, or null when it suggests none (exactly when `competitiveFees` is null). Per side, the highest of these is `competitiveFees`.",
+                "type": "array",
+                "items": {
+                  "required": [
+                    "linkType",
+                    "feeWhenSellerWritesPost",
+                    "feeWhenSellerDoesNotWritePost"
+                  ],
+                  "properties": {
+                    "linkType": {
+                      "type": "string",
+                      "enum": [
+                        "dofollow",
+                        "nofollow",
+                        "citation"
+                      ]
+                    },
+                    "feeWhenSellerWritesPost": {
+                      "description": "The fee the apply sets for a post you write on this link type, or null when it keeps your fee on that side.",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/MoneyOrNull"
+                        }
+                      ]
+                    },
+                    "feeWhenSellerDoesNotWritePost": {
+                      "description": "The fee the apply sets for a post the buyer or Growwer writes on this link type, or null when it keeps your fee on that side.",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/MoneyOrNull"
+                        }
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                "nullable": true
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "type": "object",
+            "nullable": true
+          },
+          "warnings": {
+            "description": "Warnings about the save, empty when there are none. `saved_above_competitors`: the fees were saved, but the media still lists above the marketplaces that list the same domain cheaper, and some fee would list it under them. `saved_not_recommended`: the same, for a save that raised a fee or added a side or link type: the media is not recommended in buyers' projects while it lists above them, and stays in the catalogue. For either competition warning, `details.competitiveFees` holds the highest fee of each side that lists it under them (`feeWhenSellerWritesPost`, `feeWhenSellerDoesNotWritePost`, null when none does, the media does not offer that side, or no fee of that side keeps the media from being competitive, so that none needs lowering) and `details.competitorCount` how many marketplaces those are, never which nor their prices. On PATCH and bulk update, `saved_cancels_accepted_proposals` may also appear with `details.count`, the number of accepted managed-service proposals this save will cancel within a few minutes.",
+            "type": "array",
+            "items": {
+              "required": [
+                "code",
+                "message",
+                "details"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "saved_above_competitors",
+                    "saved_not_recommended",
+                    "saved_cancels_accepted_proposals"
+                  ]
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Saved. The media still lists above the marketplaces that list the same domain cheaper. Setting the fees at most at the competitive fees in details lists it under them."
+                },
+                "details": {
+                  "properties": {
+                    "competitiveFees": {
+                      "required": [
+                        "feeWhenSellerWritesPost",
+                        "feeWhenSellerDoesNotWritePost"
+                      ],
+                      "properties": {
+                        "feeWhenSellerWritesPost": {
+                          "$ref": "#/components/schemas/MoneyOrNull"
+                        },
+                        "feeWhenSellerDoesNotWritePost": {
+                          "$ref": "#/components/schemas/MoneyOrNull"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "competitorCount": {
+                      "type": "integer",
+                      "example": 1
+                    },
+                    "count": {
+                      "description": "Number of accepted managed-service proposals the save will cancel. Present for saved_cancels_accepted_proposals.",
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "error": {
+            "description": "The item error (paths are relative to the item), or null when the item saved.",
+            "required": [
+              "code",
+              "message",
+              "requestId"
+            ],
+            "properties": {
+              "code": {
+                "description": "A stable, machine-readable error code.",
+                "type": "string",
+                "example": "unauthorized"
+              },
+              "message": {
+                "description": "A human-readable explanation. It may change.",
+                "type": "string"
+              },
+              "requestId": {
+                "description": "UUID v4 generated per request, or the `X-Request-Id` you sent. Quote it when reporting a problem.",
+                "type": "string",
+                "example": "9b2f6c1e-4d7a-4e3b-8a5f-2c1d0e9f7a64"
+              },
+              "details": {
+                "description": "Extra data on some errors, such as the invalid fields of a validation_failed error.",
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "BulkSellerMediaCreateResult": {
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "description": "Results in request order. Each item reports the status its single-media request would return.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BulkSellerMediaCreateItemResult"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "BulkSellerMediaCreateItemResult": {
+        "required": [
+          "index",
+          "status",
+          "media",
+          "warnings",
+          "error"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "description": "HTTP status of the item, such as 201, 409, 422 or 500.",
+            "type": "integer"
+          },
+          "media": {
+            "description": "The saved media, or null when the item failed.",
+            "required": [
+              "id",
+              "domain",
+              "url",
+              "typology",
+              "state",
+              "deactivationStrikes",
+              "country",
+              "language",
+              "topics",
+              "bannedTopics",
+              "providerComments",
+              "publicationRate",
+              "averageDaysToPublication",
+              "numPublishedOrders",
+              "onHoliday",
+              "flashOffer",
+              "postOffer",
+              "linkAdditionOffer",
+              "competitiveFees",
+              "competitiveFeesByLinkType",
+              "createdAt"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "domain": {
+                "type": "string",
+                "example": "example.com"
+              },
+              "url": {
+                "description": "The media's root URL.",
+                "type": "string"
+              },
+              "typology": {
+                "type": "string",
+                "enum": [
+                  "blog",
+                  "press"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "analyzing",
+                  "pending_review",
+                  "active",
+                  "deactivated"
+                ]
+              },
+              "deactivationStrikes": {
+                "description": "How many times the media was deactivated for not publishing.",
+                "type": "integer"
+              },
+              "country": {
+                "description": "A country code, as in GET /vocabulary, or null for none.",
+                "type": "string",
+                "nullable": true
+              },
+              "language": {
+                "description": "A language code, as in GET /vocabulary.",
+                "type": "string"
+              },
+              "topics": {
+                "description": "Topic ids, as in GET /vocabulary.",
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "bannedTopics": {
+                "description": "The topic ids the media refuses, as in GET /vocabulary.",
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "providerComments": {
+                "description": "Your notes for buyers, or null for none.",
+                "type": "string",
+                "nullable": true
+              },
+              "publicationRate": {
+                "description": "The share of the media's orders that were published, in percent, or null without orders.",
+                "type": "integer",
+                "nullable": true
+              },
+              "averageDaysToPublication": {
+                "description": "The average days from order to publication, or null without published orders.",
+                "type": "integer",
+                "nullable": true
+              },
+              "numPublishedOrders": {
+                "type": "integer"
+              },
+              "onHoliday": {
+                "type": "boolean"
+              },
+              "flashOffer": {
+                "description": "The offer running, a time-limited discount, or null. Its discount is in `currentCost`, never in the fees.",
+                "required": [
+                  "discountPercent",
+                  "endsAt"
+                ],
+                "properties": {
+                  "discountPercent": {
+                    "type": "integer"
+                  },
+                  "endsAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "type": "object",
+                "nullable": true
+              },
+              "postOffer": {
+                "required": [
+                  "pricingOptions",
+                  "maximumLinks",
+                  "advertisingLabellingPolicy",
+                  "promotedSocialNetworks",
+                  "extraServices"
+                ],
+                "properties": {
+                  "pricingOptions": {
+                    "description": "One entry per link type you offer.",
+                    "type": "array",
+                    "items": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/SellerFees"
+                        },
+                        {
+                          "required": [
+                            "linkType",
+                            "currentCost"
+                          ],
+                          "properties": {
+                            "linkType": {
+                              "type": "string",
+                              "enum": [
+                                "dofollow",
+                                "nofollow",
+                                "citation"
+                              ]
+                            },
+                            "currentCost": {
+                              "description": "What you are paid now for the link type, the discount of a running offer (`flashOffer`) included; read-only. Null when the link type has no current pricing.",
+                              "allOf": [
+                                {
+                                  "$ref": "#/components/schemas/MoneyOrNull"
+                                }
+                              ]
+                            }
+                          },
+                          "type": "object"
+                        }
+                      ]
+                    }
+                  },
+                  "maximumLinks": {
+                    "description": "How many links a sponsored post may hold, 1 to 4.",
+                    "type": "integer"
+                  },
+                  "advertisingLabellingPolicy": {
+                    "description": "Whether sponsored posts are labelled as advertising.",
+                    "type": "string",
+                    "enum": [
+                      "always",
+                      "never"
+                    ]
+                  },
+                  "promotedSocialNetworks": {
+                    "description": "The social networks sponsored posts are promoted on.",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "twitter",
+                        "instagram",
+                        "facebook",
+                        "pinterest",
+                        "tumblr",
+                        "newsletter"
+                      ]
+                    }
+                  },
+                  "extraServices": {
+                    "description": "Read here, but PATCH /seller/medias/{id} and POST /seller/medias take it at the top level of the body.",
+                    "type": "array",
+                    "items": {
+                      "required": [
+                        "name",
+                        "cost"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "enum": [
+                            "list_on_homepage",
+                            "extra_charge_for_sensitive_topic"
+                          ]
+                        },
+                        "cost": {
+                          "description": "What you are paid for the extra service.",
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/Money"
+                            }
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                },
+                "type": "object"
+              },
+              "linkAdditionOffer": {
+                "description": "Adding a link to an existing article, or null when you do not offer it.",
+                "required": [
+                  "pricingOptions"
+                ],
+                "properties": {
+                  "pricingOptions": {
+                    "type": "array",
+                    "items": {
+                      "required": [
+                        "linkType",
+                        "fee",
+                        "currentCost"
+                      ],
+                      "properties": {
+                        "linkType": {
+                          "type": "string",
+                          "enum": [
+                            "dofollow",
+                            "nofollow",
+                            "citation"
+                          ]
+                        },
+                        "fee": {
+                          "description": "Your base fee for the link type.",
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/Money"
+                            }
+                          ]
+                        },
+                        "currentCost": {
+                          "description": "What you are paid now for the link type, the discount of a running offer (`flashOffer`) included; read-only.",
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/MoneyOrNull"
+                            }
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                },
+                "type": "object",
+                "nullable": true
+              },
+              "competitiveFees": {
+                "description": "The post fees Growwer suggests to sell more, as the seller media pages do, or null when it suggests none: for each side, the highest fee POST /seller/medias/{id}/apply-competitive-fees would set on that side, else null. The apply lowers, per link type, the post fee that keeps the media from being competitive, only as far as needed, and keeps the other: that fee, when above the highest whole-euro fee that lists the media at least 1 EUR below its cheapest price on the marketplaces Growwer compares with, is lowered to that fee, and lowered by 1 EUR on a link type that then still does not list the media at least 1 EUR below that price. It never raises a fee. Where it lowers several link types, this is the highest per side across them, so a link type's own new fee can be lower: `competitiveFeesByLinkType` gives the fees the apply sets on each link type.",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SellerFeesOrNull"
+                  }
+                ]
+              },
+              "competitiveFeesByLinkType": {
+                "description": "The fees POST /seller/medias/{id}/apply-competitive-fees would set, per link type: one entry per link type it lowers, in the order dofollow, nofollow, citation, or null when it suggests none (exactly when `competitiveFees` is null). Per side, the highest of these is `competitiveFees`.",
+                "type": "array",
+                "items": {
+                  "required": [
+                    "linkType",
+                    "feeWhenSellerWritesPost",
+                    "feeWhenSellerDoesNotWritePost"
+                  ],
+                  "properties": {
+                    "linkType": {
+                      "type": "string",
+                      "enum": [
+                        "dofollow",
+                        "nofollow",
+                        "citation"
+                      ]
+                    },
+                    "feeWhenSellerWritesPost": {
+                      "description": "The fee the apply sets for a post you write on this link type, or null when it keeps your fee on that side.",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/MoneyOrNull"
+                        }
+                      ]
+                    },
+                    "feeWhenSellerDoesNotWritePost": {
+                      "description": "The fee the apply sets for a post the buyer or Growwer writes on this link type, or null when it keeps your fee on that side.",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/MoneyOrNull"
+                        }
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                "nullable": true
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "type": "object",
+            "nullable": true
+          },
+          "warnings": {
+            "description": "Always empty for a create.",
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 0
+          },
+          "error": {
+            "description": "The item error (paths are relative to the item), or null when the item saved.",
+            "required": [
+              "code",
+              "message",
+              "requestId"
+            ],
+            "properties": {
+              "code": {
+                "description": "A stable, machine-readable error code.",
+                "type": "string",
+                "example": "unauthorized"
+              },
+              "message": {
+                "description": "A human-readable explanation. It may change.",
+                "type": "string"
+              },
+              "requestId": {
+                "description": "UUID v4 generated per request, or the `X-Request-Id` you sent. Quote it when reporting a problem.",
+                "type": "string",
+                "example": "9b2f6c1e-4d7a-4e3b-8a5f-2c1d0e9f7a64"
+              },
+              "details": {
+                "description": "Extra data on some errors, such as the invalid fields of a validation_failed error.",
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "type": "object"
       },
       "SavedFilter": {
         "required": [
@@ -10222,7 +11427,7 @@
         }
       },
       "TooManyRequests": {
-        "description": "Over the rate limit (code `rate_limit_exceeded`), or too many failed authentications (code `too_many_failed_authentications`): with this key from this address, or from this address with any key; a valid key is never refused for it. On the catalogue operations, also when the response would take the account beyond the units of the catalogue it may spend per UTC day (code `catalogue_daily_cap_reached`): each new media costs one unit and a response that holds no new media, an empty one or a count included, costs one unless the same request was answered today while the media lists, topics and language of its project stayed as they were, which is free; `details.remaining` says how many units still fit today, `details.limit` is the daily cap that applies and `details.tier` is `full`, or `trial` for an account without enough recent orders delivered and approved, whose quota rises to the full cap once it has them: a trial refusal's message names that threshold, which `details.minOrders` (how many orders) and `details.windowDays` (within how many days) repeat, and an order lifts the quota only once it is delivered and approved, so one placed today usually does not lift today's quota; `Retry-After` is the time to the next UTC midnight, and a request already answered today stays readable. On the managed service requests, also when you sent as many requests of that kind as you may per UTC day (code `managed_service_request_limit_reached`): `Retry-After` is the time to the next UTC midnight. On POST /seller/medias, also when you sent as many medias that are already registered as you may per UTC day (code `media_duplicate_limit_reached`): `Retry-After` is the time to the next UTC midnight, and medias not registered yet are still accepted. On POST /webhooks/{id}/test and POST /webhooks/{id}/deliveries/{deliveryId}/redeliver, also when the subscription took 10 test events and redeliveries in the last hour (code `webhook_send_limit_reached`): `details.limit` is that limit and `Retry-After` the time until the next one fits.",
+        "description": "Over the rate limit (code `rate_limit_exceeded`), or too many failed authentications (code `too_many_failed_authentications`): with this key from this address, or from this address with any key; a valid key is never refused for it. On the catalogue operations, also when the response would take the account beyond the units of the catalogue it may spend per UTC day (code `catalogue_daily_cap_reached`): each new media costs one unit and a response that holds no new media, an empty one or a count included, costs one unless the same request was answered today while the media lists, topics and language of its project stayed as they were, which is free; `details.remaining` says how many units still fit today, `details.limit` is the daily cap that applies and `details.tier` is `full`, or `trial` for an account without enough recent orders delivered and approved, whose quota rises to the full cap once it has them: a trial refusal's message names that threshold, which `details.minOrders` (how many orders) and `details.windowDays` (within how many days) repeat, and an order lifts the quota only once it is delivered and approved, so one placed today usually does not lift today's quota; `Retry-After` is the time to the next UTC midnight, and a request already answered today stays readable. On the managed service requests, also when you sent as many requests of that kind as you may per UTC day (code `managed_service_request_limit_reached`): `Retry-After` is the time to the next UTC midnight. On POST /webhooks/{id}/test and POST /webhooks/{id}/deliveries/{deliveryId}/redeliver, also when the subscription took 10 test events and redeliveries in the last hour (code `webhook_send_limit_reached`): `details.limit` is that limit and `Retry-After` the time until the next one fits.",
         "headers": {
           "Retry-After": {
             "$ref": "#/components/headers/RetryAfter"

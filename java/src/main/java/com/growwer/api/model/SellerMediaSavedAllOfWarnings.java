@@ -58,7 +58,9 @@ public class SellerMediaSavedAllOfWarnings {
   public enum CodeEnum {
     SAVED_ABOVE_COMPETITORS("saved_above_competitors"),
     
-    SAVED_NOT_RECOMMENDED("saved_not_recommended");
+    SAVED_NOT_RECOMMENDED("saved_not_recommended"),
+    
+    SAVED_CANCELS_ACCEPTED_PROPOSALS("saved_cancels_accepted_proposals");
 
     private String value;
 

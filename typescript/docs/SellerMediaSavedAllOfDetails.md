@@ -8,6 +8,7 @@ Name | Type
 ------------ | -------------
 `competitiveFees` | [SellerMediaSavedAllOfDetailsCompetitiveFees](SellerMediaSavedAllOfDetailsCompetitiveFees.md)
 `competitorCount` | number
+`count` | number
 
 ## Example
 
@@ -18,6 +19,7 @@ import type { SellerMediaSavedAllOfDetails } from '@growwer/api'
 const example = {
   "competitiveFees": null,
   "competitorCount": 1,
+  "count": null,
 } satisfies SellerMediaSavedAllOfDetails
 
 console.log(example)

@@ -50,7 +50,7 @@ class UpdateSellerMediaRequestPostOffer implements ModelInterface, ArrayAccess, 
      *
      * @var string
      */
-    protected static $openAPIModelName = 'updateSellerMedia_request_postOffer';
+    protected static $openAPIModelName = 'UpdateSellerMediaRequestPostOffer';
 
     /**
      * Array of property to type mappings. Used for (de)serialization

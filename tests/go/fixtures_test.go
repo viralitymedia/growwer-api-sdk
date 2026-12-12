@@ -314,7 +314,7 @@ func TestASellerMediaSaveReadsHowManyCompetitorsItsWarningCounts(t *testing.T) {
 	warning := saved.Warnings[0]
 	equal(t, "warning code", warning.Code, "saved_above_competitors")
 	equal(t, "feeWhenSellerWritesPost", warning.Details.CompetitiveFees.FeeWhenSellerWritesPost.Get().Amount, int32(5400))
-	equal(t, "competitorCount", warning.Details.CompetitorCount, int32(1))
+	equal(t, "competitorCount", warning.Details.GetCompetitorCount(), int32(1))
 }
 
 func TestASellerMediaReadsCompetitiveFeesByLinkTypePerLinkType(t *testing.T) {

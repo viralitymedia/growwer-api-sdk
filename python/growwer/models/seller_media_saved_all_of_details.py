@@ -19,7 +19,8 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from growwer.models.seller_media_saved_all_of_details_competitive_fees import SellerMediaSavedAllOfDetailsCompetitiveFees
 from typing import Optional, Set
 from typing_extensions import Self
@@ -29,9 +30,10 @@ class SellerMediaSavedAllOfDetails(BaseModel):
     """
     SellerMediaSavedAllOfDetails
     """ # noqa: E501
-    competitive_fees: SellerMediaSavedAllOfDetailsCompetitiveFees = Field(alias="competitiveFees")
-    competitor_count: StrictInt = Field(alias="competitorCount", json_schema_extra={"examples": [1]})
-    __properties: ClassVar[List[str]] = ["competitiveFees", "competitorCount"]
+    competitive_fees: Optional[SellerMediaSavedAllOfDetailsCompetitiveFees] = Field(default=None, alias="competitiveFees")
+    competitor_count: Optional[StrictInt] = Field(default=None, alias="competitorCount", json_schema_extra={"examples": [1]})
+    count: Optional[Annotated[int, Field(strict=True, ge=1)]] = Field(default=None, description="Number of accepted managed-service proposals the save will cancel. Present for saved_cancels_accepted_proposals.")
+    __properties: ClassVar[List[str]] = ["competitiveFees", "competitorCount", "count"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -88,7 +90,8 @@ class SellerMediaSavedAllOfDetails(BaseModel):
 
         _obj = cls.model_validate({
             "competitiveFees": SellerMediaSavedAllOfDetailsCompetitiveFees.from_dict(obj["competitiveFees"]) if obj.get("competitiveFees") is not None else None,
-            "competitorCount": obj.get("competitorCount")
+            "competitorCount": obj.get("competitorCount"),
+            "count": obj.get("count")
         })
         return _obj
 

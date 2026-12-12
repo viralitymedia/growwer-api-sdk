@@ -289,9 +289,34 @@ const tests: Array<[string, () => Promise<void>]> = [
     assert.equal(saved.warnings.length, 1);
     const warning: SellerMediaSavedAllOfWarnings = saved.warnings[0];
     assert.equal(warning.code, 'saved_above_competitors');
-    assert.equal(warning.details.competitiveFees.feeWhenSellerWritesPost?.amount, 5400);
-    const competitorCount: number = warning.details.competitorCount;
-    assert.equal(competitorCount, 1);
+    assert.equal(warning.details.competitiveFees?.feeWhenSellerWritesPost?.amount, 5400);
+    assert.equal(warning.details.competitorCount, 1);
+  }],
+
+  ['a bulk edit reads a cancellation warning and a refused item in order', async () => {
+    const sent: Sent[] = [];
+    const result = await new SellerMediasApi(answer(sent, 200, new TextEncoder().encode(JSON.stringify({
+      items: [
+        {
+          index: 0, status: 200, media: fixtureJson('seller-media-saved.json'), error: null,
+          warnings: [{
+            code: 'saved_cancels_accepted_proposals', message: 'Saved.', details: { count: 2 },
+          }],
+        },
+        {
+          index: 1, status: 404, media: null, warnings: [],
+          error: { code: 'not_found', message: 'Not found.', requestId: 'request-1' },
+        },
+      ],
+    })))).bulkUpdateSellerMedias({
+      idempotencyKey: 'key-1',
+      bulkSellerMediaUpdate: { items: [{ id: MEDIA_ID }, { id: '00000000-0000-4000-8000-000000000001' }] },
+    });
+
+    assert.deepEqual(result.items.map(item => item.status), [200, 404]);
+    assert.equal(result.items[0].warnings[0].details.count, 2);
+    assert.equal(result.items[0].warnings[0].details.competitorCount, undefined);
+    assert.equal(result.items[1].error?.code, 'not_found');
   }],
 
   ['a seller media reads competitiveFeesByLinkType per link type', async () => {

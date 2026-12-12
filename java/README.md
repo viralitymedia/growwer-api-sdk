@@ -91,7 +91,7 @@ Add this dependency to your project's POM:
 <dependency>
   <groupId>com.growwer</groupId>
   <artifactId>growwer-api</artifactId>
-  <version>5.0.0</version>
+  <version>5.1.0</version>
   <scope>compile</scope>
 </dependency>
 ```
@@ -107,7 +107,7 @@ Add this dependency to your project's build file:
   }
 
   dependencies {
-     implementation "com.growwer:growwer-api:5.0.0"
+     implementation "com.growwer:growwer-api:5.1.0"
   }
 ```
 
@@ -121,7 +121,7 @@ mvn clean package
 
 Then manually install the following JARs:
 
-* `target/growwer-api-5.0.0.jar`
+* `target/growwer-api-5.1.0.jar`
 * `target/lib/*.jar`
 
 ## Getting Started
@@ -215,6 +215,8 @@ Class | Method | HTTP request | Description
 *SavedFiltersApi* | [**listSavedFilters**](docs/SavedFiltersApi.md#listSavedFilters) | **GET** /api/v1/projects/{id}/saved-filters | List the saved filters of a project
 *SellerAccountApi* | [**putSellerHoliday**](docs/SellerAccountApi.md#putSellerHoliday) | **PUT** /api/v1/seller/holiday | Set your holiday
 *SellerMediasApi* | [**applySellerMediaCompetitiveFees**](docs/SellerMediasApi.md#applySellerMediaCompetitiveFees) | **POST** /api/v1/seller/medias/{id}/apply-competitive-fees | Lower your fees to the competitive fees Growwer suggests
+*SellerMediasApi* | [**bulkCreateSellerMedias**](docs/SellerMediasApi.md#bulkCreateSellerMedias) | **POST** /api/v1/seller/medias/bulk-create | Register up to 50 medias you sell on
+*SellerMediasApi* | [**bulkUpdateSellerMedias**](docs/SellerMediasApi.md#bulkUpdateSellerMedias) | **POST** /api/v1/seller/medias/bulk-update | Edit up to 50 medias you sell on
 *SellerMediasApi* | [**createSellerMedia**](docs/SellerMediasApi.md#createSellerMedia) | **POST** /api/v1/seller/medias | Register a media you sell on
 *SellerMediasApi* | [**deleteSellerMedia**](docs/SellerMediasApi.md#deleteSellerMedia) | **DELETE** /api/v1/seller/medias/{id} | Delete a media you sell on
 *SellerMediasApi* | [**getSellerMedia**](docs/SellerMediasApi.md#getSellerMedia) | **GET** /api/v1/seller/medias/{id} | Get a media you sell on
@@ -257,6 +259,17 @@ Class | Method | HTTP request | Description
  - [Balance](docs/Balance.md)
  - [BalanceLowEventData](docs/BalanceLowEventData.md)
  - [BalanceLowEventDataWallet](docs/BalanceLowEventDataWallet.md)
+ - [BulkSellerMediaCreate](docs/BulkSellerMediaCreate.md)
+ - [BulkSellerMediaCreateItemResult](docs/BulkSellerMediaCreateItemResult.md)
+ - [BulkSellerMediaCreateResult](docs/BulkSellerMediaCreateResult.md)
+ - [BulkSellerMediaUpdate](docs/BulkSellerMediaUpdate.md)
+ - [BulkSellerMediaUpdateItem](docs/BulkSellerMediaUpdateItem.md)
+ - [BulkSellerMediaUpdateItemResult](docs/BulkSellerMediaUpdateItemResult.md)
+ - [BulkSellerMediaUpdateItemResultError](docs/BulkSellerMediaUpdateItemResultError.md)
+ - [BulkSellerMediaUpdateItemResultMedia](docs/BulkSellerMediaUpdateItemResultMedia.md)
+ - [BulkSellerMediaUpdateItemResultMediaPostOffer](docs/BulkSellerMediaUpdateItemResultMediaPostOffer.md)
+ - [BulkSellerMediaUpdateItemResultMediaPostOfferExtraServicesInner](docs/BulkSellerMediaUpdateItemResultMediaPostOfferExtraServicesInner.md)
+ - [BulkSellerMediaUpdateResult](docs/BulkSellerMediaUpdateResult.md)
  - [CatalogueMedia](docs/CatalogueMedia.md)
  - [CatalogueMediaBestPrice](docs/CatalogueMediaBestPrice.md)
  - [CatalogueMediaFlashOffer](docs/CatalogueMediaFlashOffer.md)

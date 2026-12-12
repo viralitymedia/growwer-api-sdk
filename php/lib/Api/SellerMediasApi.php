@@ -78,6 +78,12 @@ class SellerMediasApi
         'applySellerMediaCompetitiveFees' => [
             'application/json',
         ],
+        'bulkCreateSellerMedias' => [
+            'application/json',
+        ],
+        'bulkUpdateSellerMedias' => [
+            'application/json',
+        ],
         'createSellerMedia' => [
             'application/json',
         ],
@@ -509,6 +515,810 @@ class SellerMediasApi
 
         // for model (json/xml)
         if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'POST',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation bulkCreateSellerMedias
+     *
+     * Register up to 50 medias you sell on
+     *
+     * @param  string $idempotency_key A new key for each write, reused only to retry that same write. 1 to 255 printable ASCII characters without spaces (&#x60;!&#x60; to &#x60;~&#x60;); any other value answers 400 &#x60;invalid_idempotency_key&#x60;. (required)
+     * @param  \Growwer\Api\Model\BulkSellerMediaCreate $bulk_seller_media_create bulk_seller_media_create (required)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['bulkCreateSellerMedias'] to see the possible values for this operation
+     *
+     * @throws \Growwer\Api\ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return \Growwer\Api\Model\BulkSellerMediaCreateResult|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error
+     */
+    public function bulkCreateSellerMedias($idempotency_key, $bulk_seller_media_create, string $contentType = self::contentTypes['bulkCreateSellerMedias'][0])
+    {
+        list($response) = $this->bulkCreateSellerMediasWithHttpInfo($idempotency_key, $bulk_seller_media_create, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation bulkCreateSellerMediasWithHttpInfo
+     *
+     * Register up to 50 medias you sell on
+     *
+     * @param  string $idempotency_key A new key for each write, reused only to retry that same write. 1 to 255 printable ASCII characters without spaces (&#x60;!&#x60; to &#x60;~&#x60;); any other value answers 400 &#x60;invalid_idempotency_key&#x60;. (required)
+     * @param  \Growwer\Api\Model\BulkSellerMediaCreate $bulk_seller_media_create (required)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['bulkCreateSellerMedias'] to see the possible values for this operation
+     *
+     * @throws \Growwer\Api\ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return array of \Growwer\Api\Model\BulkSellerMediaCreateResult|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function bulkCreateSellerMediasWithHttpInfo($idempotency_key, $bulk_seller_media_create, string $contentType = self::contentTypes['bulkCreateSellerMedias'][0])
+    {
+        $request = $this->bulkCreateSellerMediasRequest($idempotency_key, $bulk_seller_media_create, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\BulkSellerMediaCreateResult',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\Error',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\Error',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\Error',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\Error',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\Error',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\Error',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\Error',
+                        $request,
+                        $response,
+                    );
+                case 503:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\Error',
+                        $request,
+                        $response,
+                    );
+            }
+
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Growwer\Api\Model\BulkSellerMediaCreateResult',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\BulkSellerMediaCreateResult',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\Error',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\Error',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\Error',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\Error',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\Error',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\Error',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\Error',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 503:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\Error',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation bulkCreateSellerMediasAsync
+     *
+     * Register up to 50 medias you sell on
+     *
+     * @param  string $idempotency_key A new key for each write, reused only to retry that same write. 1 to 255 printable ASCII characters without spaces (&#x60;!&#x60; to &#x60;~&#x60;); any other value answers 400 &#x60;invalid_idempotency_key&#x60;. (required)
+     * @param  \Growwer\Api\Model\BulkSellerMediaCreate $bulk_seller_media_create (required)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['bulkCreateSellerMedias'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+     */
+    public function bulkCreateSellerMediasAsync($idempotency_key, $bulk_seller_media_create, string $contentType = self::contentTypes['bulkCreateSellerMedias'][0])
+    {
+        return $this->bulkCreateSellerMediasAsyncWithHttpInfo($idempotency_key, $bulk_seller_media_create, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation bulkCreateSellerMediasAsyncWithHttpInfo
+     *
+     * Register up to 50 medias you sell on
+     *
+     * @param  string $idempotency_key A new key for each write, reused only to retry that same write. 1 to 255 printable ASCII characters without spaces (&#x60;!&#x60; to &#x60;~&#x60;); any other value answers 400 &#x60;invalid_idempotency_key&#x60;. (required)
+     * @param  \Growwer\Api\Model\BulkSellerMediaCreate $bulk_seller_media_create (required)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['bulkCreateSellerMedias'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+     */
+    public function bulkCreateSellerMediasAsyncWithHttpInfo($idempotency_key, $bulk_seller_media_create, string $contentType = self::contentTypes['bulkCreateSellerMedias'][0])
+    {
+        $returnType = '\Growwer\Api\Model\BulkSellerMediaCreateResult';
+        $request = $this->bulkCreateSellerMediasRequest($idempotency_key, $bulk_seller_media_create, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if ($returnType === '\SplFileObject') {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'bulkCreateSellerMedias'
+     *
+     * @param  string $idempotency_key A new key for each write, reused only to retry that same write. 1 to 255 printable ASCII characters without spaces (&#x60;!&#x60; to &#x60;~&#x60;); any other value answers 400 &#x60;invalid_idempotency_key&#x60;. (required)
+     * @param  \Growwer\Api\Model\BulkSellerMediaCreate $bulk_seller_media_create (required)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['bulkCreateSellerMedias'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function bulkCreateSellerMediasRequest($idempotency_key, $bulk_seller_media_create, string $contentType = self::contentTypes['bulkCreateSellerMedias'][0])
+    {
+
+        // verify the required parameter 'idempotency_key' is set
+        if ($idempotency_key === null || (is_array($idempotency_key) && count($idempotency_key) === 0)) {
+            throw new \InvalidArgumentException(
+                'Missing the required parameter $idempotency_key when calling bulkCreateSellerMedias'
+            );
+        }
+        if (strlen($idempotency_key) > 255) {
+            throw new \InvalidArgumentException('invalid length for "$idempotency_key" when calling SellerMediasApi.bulkCreateSellerMedias, must be smaller than or equal to 255.');
+        }
+        
+        // verify the required parameter 'bulk_seller_media_create' is set
+        if ($bulk_seller_media_create === null || (is_array($bulk_seller_media_create) && count($bulk_seller_media_create) === 0)) {
+            throw new \InvalidArgumentException(
+                'Missing the required parameter $bulk_seller_media_create when calling bulkCreateSellerMedias'
+            );
+        }
+
+
+        $resourcePath = '/api/v1/seller/medias/bulk-create';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+
+        // header params
+        if ($idempotency_key !== null) {
+            $headerParams['Idempotency-Key'] = ObjectSerializer::toHeaderValue($idempotency_key);
+        }
+
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (isset($bulk_seller_media_create)) {
+            if (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the body
+                $httpBody = \GuzzleHttp\Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($bulk_seller_media_create));
+            } else {
+                $httpBody = $bulk_seller_media_create;
+            }
+        } elseif (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'POST',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation bulkUpdateSellerMedias
+     *
+     * Edit up to 50 medias you sell on
+     *
+     * @param  string $idempotency_key A new key for each write, reused only to retry that same write. 1 to 255 printable ASCII characters without spaces (&#x60;!&#x60; to &#x60;~&#x60;); any other value answers 400 &#x60;invalid_idempotency_key&#x60;. (required)
+     * @param  \Growwer\Api\Model\BulkSellerMediaUpdate $bulk_seller_media_update bulk_seller_media_update (required)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['bulkUpdateSellerMedias'] to see the possible values for this operation
+     *
+     * @throws \Growwer\Api\ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return \Growwer\Api\Model\BulkSellerMediaUpdateResult|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error
+     */
+    public function bulkUpdateSellerMedias($idempotency_key, $bulk_seller_media_update, string $contentType = self::contentTypes['bulkUpdateSellerMedias'][0])
+    {
+        list($response) = $this->bulkUpdateSellerMediasWithHttpInfo($idempotency_key, $bulk_seller_media_update, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation bulkUpdateSellerMediasWithHttpInfo
+     *
+     * Edit up to 50 medias you sell on
+     *
+     * @param  string $idempotency_key A new key for each write, reused only to retry that same write. 1 to 255 printable ASCII characters without spaces (&#x60;!&#x60; to &#x60;~&#x60;); any other value answers 400 &#x60;invalid_idempotency_key&#x60;. (required)
+     * @param  \Growwer\Api\Model\BulkSellerMediaUpdate $bulk_seller_media_update (required)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['bulkUpdateSellerMedias'] to see the possible values for this operation
+     *
+     * @throws \Growwer\Api\ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return array of \Growwer\Api\Model\BulkSellerMediaUpdateResult|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error|\Growwer\Api\Model\Error, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function bulkUpdateSellerMediasWithHttpInfo($idempotency_key, $bulk_seller_media_update, string $contentType = self::contentTypes['bulkUpdateSellerMedias'][0])
+    {
+        $request = $this->bulkUpdateSellerMediasRequest($idempotency_key, $bulk_seller_media_update, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\BulkSellerMediaUpdateResult',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\Error',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\Error',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\Error',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\Error',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\Error',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\Error',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\Error',
+                        $request,
+                        $response,
+                    );
+                case 503:
+                    return $this->handleResponseWithDataType(
+                        '\Growwer\Api\Model\Error',
+                        $request,
+                        $response,
+                    );
+            }
+
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Growwer\Api\Model\BulkSellerMediaUpdateResult',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\BulkSellerMediaUpdateResult',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\Error',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\Error',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\Error',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\Error',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\Error',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\Error',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\Error',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 503:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Growwer\Api\Model\Error',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation bulkUpdateSellerMediasAsync
+     *
+     * Edit up to 50 medias you sell on
+     *
+     * @param  string $idempotency_key A new key for each write, reused only to retry that same write. 1 to 255 printable ASCII characters without spaces (&#x60;!&#x60; to &#x60;~&#x60;); any other value answers 400 &#x60;invalid_idempotency_key&#x60;. (required)
+     * @param  \Growwer\Api\Model\BulkSellerMediaUpdate $bulk_seller_media_update (required)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['bulkUpdateSellerMedias'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+     */
+    public function bulkUpdateSellerMediasAsync($idempotency_key, $bulk_seller_media_update, string $contentType = self::contentTypes['bulkUpdateSellerMedias'][0])
+    {
+        return $this->bulkUpdateSellerMediasAsyncWithHttpInfo($idempotency_key, $bulk_seller_media_update, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation bulkUpdateSellerMediasAsyncWithHttpInfo
+     *
+     * Edit up to 50 medias you sell on
+     *
+     * @param  string $idempotency_key A new key for each write, reused only to retry that same write. 1 to 255 printable ASCII characters without spaces (&#x60;!&#x60; to &#x60;~&#x60;); any other value answers 400 &#x60;invalid_idempotency_key&#x60;. (required)
+     * @param  \Growwer\Api\Model\BulkSellerMediaUpdate $bulk_seller_media_update (required)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['bulkUpdateSellerMedias'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+     */
+    public function bulkUpdateSellerMediasAsyncWithHttpInfo($idempotency_key, $bulk_seller_media_update, string $contentType = self::contentTypes['bulkUpdateSellerMedias'][0])
+    {
+        $returnType = '\Growwer\Api\Model\BulkSellerMediaUpdateResult';
+        $request = $this->bulkUpdateSellerMediasRequest($idempotency_key, $bulk_seller_media_update, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if ($returnType === '\SplFileObject') {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'bulkUpdateSellerMedias'
+     *
+     * @param  string $idempotency_key A new key for each write, reused only to retry that same write. 1 to 255 printable ASCII characters without spaces (&#x60;!&#x60; to &#x60;~&#x60;); any other value answers 400 &#x60;invalid_idempotency_key&#x60;. (required)
+     * @param  \Growwer\Api\Model\BulkSellerMediaUpdate $bulk_seller_media_update (required)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['bulkUpdateSellerMedias'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function bulkUpdateSellerMediasRequest($idempotency_key, $bulk_seller_media_update, string $contentType = self::contentTypes['bulkUpdateSellerMedias'][0])
+    {
+
+        // verify the required parameter 'idempotency_key' is set
+        if ($idempotency_key === null || (is_array($idempotency_key) && count($idempotency_key) === 0)) {
+            throw new \InvalidArgumentException(
+                'Missing the required parameter $idempotency_key when calling bulkUpdateSellerMedias'
+            );
+        }
+        if (strlen($idempotency_key) > 255) {
+            throw new \InvalidArgumentException('invalid length for "$idempotency_key" when calling SellerMediasApi.bulkUpdateSellerMedias, must be smaller than or equal to 255.');
+        }
+        
+        // verify the required parameter 'bulk_seller_media_update' is set
+        if ($bulk_seller_media_update === null || (is_array($bulk_seller_media_update) && count($bulk_seller_media_update) === 0)) {
+            throw new \InvalidArgumentException(
+                'Missing the required parameter $bulk_seller_media_update when calling bulkUpdateSellerMedias'
+            );
+        }
+
+
+        $resourcePath = '/api/v1/seller/medias/bulk-update';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+
+        // header params
+        if ($idempotency_key !== null) {
+            $headerParams['Idempotency-Key'] = ObjectSerializer::toHeaderValue($idempotency_key);
+        }
+
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (isset($bulk_seller_media_update)) {
+            if (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the body
+                $httpBody = \GuzzleHttp\Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($bulk_seller_media_update));
+            } else {
+                $httpBody = $bulk_seller_media_update;
+            }
+        } elseif (count($formParams) > 0) {
             if ($multipart) {
                 $multipartContents = [];
                 foreach ($formParams as $formParamName => $formParamValue) {

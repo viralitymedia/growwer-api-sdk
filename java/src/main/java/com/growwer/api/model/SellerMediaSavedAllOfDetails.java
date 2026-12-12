@@ -53,18 +53,23 @@ import com.growwer.api.JSON;
 public class SellerMediaSavedAllOfDetails {
   public static final String SERIALIZED_NAME_COMPETITIVE_FEES = "competitiveFees";
   @SerializedName(SERIALIZED_NAME_COMPETITIVE_FEES)
-  @javax.annotation.Nonnull
+  @javax.annotation.Nullable
   private SellerMediaSavedAllOfDetailsCompetitiveFees competitiveFees;
 
   public static final String SERIALIZED_NAME_COMPETITOR_COUNT = "competitorCount";
   @SerializedName(SERIALIZED_NAME_COMPETITOR_COUNT)
-  @javax.annotation.Nonnull
+  @javax.annotation.Nullable
   private Integer competitorCount;
+
+  public static final String SERIALIZED_NAME_COUNT = "count";
+  @SerializedName(SERIALIZED_NAME_COUNT)
+  @javax.annotation.Nullable
+  private Integer count;
 
   public SellerMediaSavedAllOfDetails() {
   }
 
-  public SellerMediaSavedAllOfDetails competitiveFees(@javax.annotation.Nonnull SellerMediaSavedAllOfDetailsCompetitiveFees competitiveFees) {
+  public SellerMediaSavedAllOfDetails competitiveFees(@javax.annotation.Nullable SellerMediaSavedAllOfDetailsCompetitiveFees competitiveFees) {
     this.competitiveFees = competitiveFees;
     return this;
   }
@@ -73,17 +78,17 @@ public class SellerMediaSavedAllOfDetails {
    * Get competitiveFees
    * @return competitiveFees
    */
-  @javax.annotation.Nonnull
+  @javax.annotation.Nullable
   public SellerMediaSavedAllOfDetailsCompetitiveFees getCompetitiveFees() {
     return competitiveFees;
   }
 
-  public void setCompetitiveFees(@javax.annotation.Nonnull SellerMediaSavedAllOfDetailsCompetitiveFees competitiveFees) {
+  public void setCompetitiveFees(@javax.annotation.Nullable SellerMediaSavedAllOfDetailsCompetitiveFees competitiveFees) {
     this.competitiveFees = competitiveFees;
   }
 
 
-  public SellerMediaSavedAllOfDetails competitorCount(@javax.annotation.Nonnull Integer competitorCount) {
+  public SellerMediaSavedAllOfDetails competitorCount(@javax.annotation.Nullable Integer competitorCount) {
     this.competitorCount = competitorCount;
     return this;
   }
@@ -92,13 +97,33 @@ public class SellerMediaSavedAllOfDetails {
    * Get competitorCount
    * @return competitorCount
    */
-  @javax.annotation.Nonnull
+  @javax.annotation.Nullable
   public Integer getCompetitorCount() {
     return competitorCount;
   }
 
-  public void setCompetitorCount(@javax.annotation.Nonnull Integer competitorCount) {
+  public void setCompetitorCount(@javax.annotation.Nullable Integer competitorCount) {
     this.competitorCount = competitorCount;
+  }
+
+
+  public SellerMediaSavedAllOfDetails count(@javax.annotation.Nullable Integer count) {
+    this.count = count;
+    return this;
+  }
+
+  /**
+   * Number of accepted managed-service proposals the save will cancel. Present for saved_cancels_accepted_proposals.
+   * minimum: 1
+   * @return count
+   */
+  @javax.annotation.Nullable
+  public Integer getCount() {
+    return count;
+  }
+
+  public void setCount(@javax.annotation.Nullable Integer count) {
+    this.count = count;
   }
 
   /**
@@ -157,13 +182,14 @@ public class SellerMediaSavedAllOfDetails {
     }
     SellerMediaSavedAllOfDetails sellerMediaSavedAllOfDetails = (SellerMediaSavedAllOfDetails) o;
     return Objects.equals(this.competitiveFees, sellerMediaSavedAllOfDetails.competitiveFees) &&
-        Objects.equals(this.competitorCount, sellerMediaSavedAllOfDetails.competitorCount)&&
+        Objects.equals(this.competitorCount, sellerMediaSavedAllOfDetails.competitorCount) &&
+        Objects.equals(this.count, sellerMediaSavedAllOfDetails.count)&&
         Objects.equals(this.additionalProperties, sellerMediaSavedAllOfDetails.additionalProperties);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(competitiveFees, competitorCount, additionalProperties);
+    return Objects.hash(competitiveFees, competitorCount, count, additionalProperties);
   }
 
   @Override
@@ -172,6 +198,7 @@ public class SellerMediaSavedAllOfDetails {
     sb.append("class SellerMediaSavedAllOfDetails {\n");
     sb.append("    competitiveFees: ").append(toIndentedString(competitiveFees)).append("\n");
     sb.append("    competitorCount: ").append(toIndentedString(competitorCount)).append("\n");
+    sb.append("    count: ").append(toIndentedString(count)).append("\n");
     sb.append("    additionalProperties: ").append(toIndentedString(additionalProperties)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -191,10 +218,10 @@ public class SellerMediaSavedAllOfDetails {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("competitiveFees", "competitorCount"));
+    openapiFields = new HashSet<String>(Arrays.asList("competitiveFees", "competitorCount", "count"));
 
     // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("competitiveFees", "competitorCount"));
+    openapiRequiredFields = new HashSet<String>(0);
   }
 
   /**
@@ -209,16 +236,11 @@ public class SellerMediaSavedAllOfDetails {
           throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field(s) %s in SellerMediaSavedAllOfDetails is not found in the empty JSON string", SellerMediaSavedAllOfDetails.openapiRequiredFields.toString()));
         }
       }
-
-      // check to make sure all required properties/fields are present in the JSON string
-      for (String requiredField : SellerMediaSavedAllOfDetails.openapiRequiredFields) {
-        if (jsonElement.getAsJsonObject().get(requiredField) == null) {
-          throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "The required field `%s` is not found in the JSON string: %s", requiredField, jsonElement.toString()));
-        }
-      }
         JsonObject jsonObj = jsonElement.getAsJsonObject();
-      // validate the required field `competitiveFees`
-      SellerMediaSavedAllOfDetailsCompetitiveFees.validateJsonElement(jsonObj.get("competitiveFees"));
+      // validate the optional field `competitiveFees`
+      if (jsonObj.get("competitiveFees") != null && !jsonObj.get("competitiveFees").isJsonNull()) {
+        SellerMediaSavedAllOfDetailsCompetitiveFees.validateJsonElement(jsonObj.get("competitiveFees"));
+      }
   }
 
   public static class CustomTypeAdapterFactory implements TypeAdapterFactory {

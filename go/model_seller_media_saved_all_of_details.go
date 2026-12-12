@@ -13,7 +13,6 @@ package growwer
 
 import (
 	"encoding/json"
-	"fmt"
 )
 
 // checks if the SellerMediaSavedAllOfDetails type satisfies the MappedNullable interface at compile time
@@ -21,8 +20,10 @@ var _ MappedNullable = &SellerMediaSavedAllOfDetails{}
 
 // SellerMediaSavedAllOfDetails struct for SellerMediaSavedAllOfDetails
 type SellerMediaSavedAllOfDetails struct {
-	CompetitiveFees SellerMediaSavedAllOfDetailsCompetitiveFees `json:"competitiveFees"`
-	CompetitorCount int32 `json:"competitorCount"`
+	CompetitiveFees *SellerMediaSavedAllOfDetailsCompetitiveFees `json:"competitiveFees,omitempty"`
+	CompetitorCount *int32 `json:"competitorCount,omitempty"`
+	// Number of accepted managed-service proposals the save will cancel. Present for saved_cancels_accepted_proposals.
+	Count *int32 `json:"count,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -32,10 +33,8 @@ type _SellerMediaSavedAllOfDetails SellerMediaSavedAllOfDetails
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSellerMediaSavedAllOfDetails(competitiveFees SellerMediaSavedAllOfDetailsCompetitiveFees, competitorCount int32) *SellerMediaSavedAllOfDetails {
+func NewSellerMediaSavedAllOfDetails() *SellerMediaSavedAllOfDetails {
 	this := SellerMediaSavedAllOfDetails{}
-	this.CompetitiveFees = competitiveFees
-	this.CompetitorCount = competitorCount
 	return &this
 }
 
@@ -47,52 +46,100 @@ func NewSellerMediaSavedAllOfDetailsWithDefaults() *SellerMediaSavedAllOfDetails
 	return &this
 }
 
-// GetCompetitiveFees returns the CompetitiveFees field value
+// GetCompetitiveFees returns the CompetitiveFees field value if set, zero value otherwise.
 func (o *SellerMediaSavedAllOfDetails) GetCompetitiveFees() SellerMediaSavedAllOfDetailsCompetitiveFees {
-	if o == nil {
+	if o == nil || IsNil(o.CompetitiveFees) {
 		var ret SellerMediaSavedAllOfDetailsCompetitiveFees
 		return ret
 	}
-
-	return o.CompetitiveFees
+	return *o.CompetitiveFees
 }
 
-// GetCompetitiveFeesOk returns a tuple with the CompetitiveFees field value
+// GetCompetitiveFeesOk returns a tuple with the CompetitiveFees field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *SellerMediaSavedAllOfDetails) GetCompetitiveFeesOk() (*SellerMediaSavedAllOfDetailsCompetitiveFees, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.CompetitiveFees) {
 		return nil, false
 	}
-	return &o.CompetitiveFees, true
+	return o.CompetitiveFees, true
 }
 
-// SetCompetitiveFees sets field value
+// HasCompetitiveFees returns a boolean if a field has been set.
+func (o *SellerMediaSavedAllOfDetails) HasCompetitiveFees() bool {
+	if o != nil && !IsNil(o.CompetitiveFees) {
+		return true
+	}
+
+	return false
+}
+
+// SetCompetitiveFees gets a reference to the given SellerMediaSavedAllOfDetailsCompetitiveFees and assigns it to the CompetitiveFees field.
 func (o *SellerMediaSavedAllOfDetails) SetCompetitiveFees(v SellerMediaSavedAllOfDetailsCompetitiveFees) {
-	o.CompetitiveFees = v
+	o.CompetitiveFees = &v
 }
 
-// GetCompetitorCount returns the CompetitorCount field value
+// GetCompetitorCount returns the CompetitorCount field value if set, zero value otherwise.
 func (o *SellerMediaSavedAllOfDetails) GetCompetitorCount() int32 {
-	if o == nil {
+	if o == nil || IsNil(o.CompetitorCount) {
 		var ret int32
 		return ret
 	}
-
-	return o.CompetitorCount
+	return *o.CompetitorCount
 }
 
-// GetCompetitorCountOk returns a tuple with the CompetitorCount field value
+// GetCompetitorCountOk returns a tuple with the CompetitorCount field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *SellerMediaSavedAllOfDetails) GetCompetitorCountOk() (*int32, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.CompetitorCount) {
 		return nil, false
 	}
-	return &o.CompetitorCount, true
+	return o.CompetitorCount, true
 }
 
-// SetCompetitorCount sets field value
+// HasCompetitorCount returns a boolean if a field has been set.
+func (o *SellerMediaSavedAllOfDetails) HasCompetitorCount() bool {
+	if o != nil && !IsNil(o.CompetitorCount) {
+		return true
+	}
+
+	return false
+}
+
+// SetCompetitorCount gets a reference to the given int32 and assigns it to the CompetitorCount field.
 func (o *SellerMediaSavedAllOfDetails) SetCompetitorCount(v int32) {
-	o.CompetitorCount = v
+	o.CompetitorCount = &v
+}
+
+// GetCount returns the Count field value if set, zero value otherwise.
+func (o *SellerMediaSavedAllOfDetails) GetCount() int32 {
+	if o == nil || IsNil(o.Count) {
+		var ret int32
+		return ret
+	}
+	return *o.Count
+}
+
+// GetCountOk returns a tuple with the Count field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SellerMediaSavedAllOfDetails) GetCountOk() (*int32, bool) {
+	if o == nil || IsNil(o.Count) {
+		return nil, false
+	}
+	return o.Count, true
+}
+
+// HasCount returns a boolean if a field has been set.
+func (o *SellerMediaSavedAllOfDetails) HasCount() bool {
+	if o != nil && !IsNil(o.Count) {
+		return true
+	}
+
+	return false
+}
+
+// SetCount gets a reference to the given int32 and assigns it to the Count field.
+func (o *SellerMediaSavedAllOfDetails) SetCount(v int32) {
+	o.Count = &v
 }
 
 func (o SellerMediaSavedAllOfDetails) MarshalJSON() ([]byte, error) {
@@ -105,8 +152,15 @@ func (o SellerMediaSavedAllOfDetails) MarshalJSON() ([]byte, error) {
 
 func (o SellerMediaSavedAllOfDetails) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["competitiveFees"] = o.CompetitiveFees
-	toSerialize["competitorCount"] = o.CompetitorCount
+	if !IsNil(o.CompetitiveFees) {
+		toSerialize["competitiveFees"] = o.CompetitiveFees
+	}
+	if !IsNil(o.CompetitorCount) {
+		toSerialize["competitorCount"] = o.CompetitorCount
+	}
+	if !IsNil(o.Count) {
+		toSerialize["count"] = o.Count
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -116,28 +170,6 @@ func (o SellerMediaSavedAllOfDetails) ToMap() (map[string]interface{}, error) {
 }
 
 func (o *SellerMediaSavedAllOfDetails) UnmarshalJSON(data []byte) (err error) {
-	// This validates that all required properties are included in the JSON object
-	// by unmarshalling the object into a generic map with string keys and checking
-	// that every required field exists as a key in the generic map.
-	requiredProperties := []string{
-		"competitiveFees",
-		"competitorCount",
-	}
-
-	allProperties := make(map[string]interface{})
-
-	err = json.Unmarshal(data, &allProperties)
-
-	if err != nil {
-		return err;
-	}
-
-	for _, requiredProperty := range(requiredProperties) {
-		if _, exists := allProperties[requiredProperty]; !exists {
-			return fmt.Errorf("no value given for required property %v", requiredProperty)
-		}
-	}
-
 	varSellerMediaSavedAllOfDetails := _SellerMediaSavedAllOfDetails{}
 
 	err = json.Unmarshal(data, &varSellerMediaSavedAllOfDetails)
@@ -153,6 +185,7 @@ func (o *SellerMediaSavedAllOfDetails) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "competitiveFees")
 		delete(additionalProperties, "competitorCount")
+		delete(additionalProperties, "count")
 		o.AdditionalProperties = additionalProperties
 	}
 

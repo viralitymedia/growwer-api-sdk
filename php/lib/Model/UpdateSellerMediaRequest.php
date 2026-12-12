@@ -50,7 +50,7 @@ class UpdateSellerMediaRequest implements ModelInterface, ArrayAccess, \JsonSeri
      *
      * @var string
      */
-    protected static $openAPIModelName = 'updateSellerMedia_request';
+    protected static $openAPIModelName = 'UpdateSellerMediaRequest';
 
     /**
      * Array of property to type mappings. Used for (de)serialization

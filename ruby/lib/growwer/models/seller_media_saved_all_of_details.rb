@@ -19,11 +19,15 @@ module Growwer
 
     attr_accessor :competitor_count
 
+    # Number of accepted managed-service proposals the save will cancel. Present for saved_cancels_accepted_proposals.
+    attr_accessor :count
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'competitive_fees' => :'competitiveFees',
-        :'competitor_count' => :'competitorCount'
+        :'competitor_count' => :'competitorCount',
+        :'count' => :'count'
       }
     end
 
@@ -41,7 +45,8 @@ module Growwer
     def self.openapi_types
       {
         :'competitive_fees' => :'SellerMediaSavedAllOfDetailsCompetitiveFees',
-        :'competitor_count' => :'Integer'
+        :'competitor_count' => :'Integer',
+        :'count' => :'Integer'
       }
     end
 
@@ -69,14 +74,14 @@ module Growwer
 
       if attributes.key?(:'competitive_fees')
         self.competitive_fees = attributes[:'competitive_fees']
-      else
-        self.competitive_fees = nil
       end
 
       if attributes.key?(:'competitor_count')
         self.competitor_count = attributes[:'competitor_count']
-      else
-        self.competitor_count = nil
+      end
+
+      if attributes.key?(:'count')
+        self.count = attributes[:'count']
       end
     end
 
@@ -85,12 +90,8 @@ module Growwer
     def list_invalid_properties
       warn '[DEPRECATED] the `list_invalid_properties` method is obsolete'
       invalid_properties = Array.new
-      if @competitive_fees.nil?
-        invalid_properties.push('invalid value for "competitive_fees", competitive_fees cannot be nil.')
-      end
-
-      if @competitor_count.nil?
-        invalid_properties.push('invalid value for "competitor_count", competitor_count cannot be nil.')
+      if !@count.nil? && @count < 1
+        invalid_properties.push('invalid value for "count", must be greater than or equal to 1.')
       end
 
       invalid_properties
@@ -100,29 +101,22 @@ module Growwer
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
-      return false if @competitive_fees.nil?
-      return false if @competitor_count.nil?
+      return false if !@count.nil? && @count < 1
       true
     end
 
     # Custom attribute writer method with validation
-    # @param [Object] competitive_fees Value to be assigned
-    def competitive_fees=(competitive_fees)
-      if competitive_fees.nil?
-        fail ArgumentError, 'competitive_fees cannot be nil'
+    # @param [Object] count Value to be assigned
+    def count=(count)
+      if count.nil?
+        fail ArgumentError, 'count cannot be nil'
       end
 
-      @competitive_fees = competitive_fees
-    end
-
-    # Custom attribute writer method with validation
-    # @param [Object] competitor_count Value to be assigned
-    def competitor_count=(competitor_count)
-      if competitor_count.nil?
-        fail ArgumentError, 'competitor_count cannot be nil'
+      if count < 1
+        fail ArgumentError, 'invalid value for "count", must be greater than or equal to 1.'
       end
 
-      @competitor_count = competitor_count
+      @count = count
     end
 
     # Checks equality by comparing each attribute.
@@ -131,7 +125,8 @@ module Growwer
       return true if self.equal?(o)
       self.class == o.class &&
           competitive_fees == o.competitive_fees &&
-          competitor_count == o.competitor_count
+          competitor_count == o.competitor_count &&
+          count == o.count
     end
 
     # @see the `==` method
@@ -143,7 +138,7 @@ module Growwer
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [competitive_fees, competitor_count].hash
+      [competitive_fees, competitor_count, count].hash
     end
 
     # Builds the object from hash

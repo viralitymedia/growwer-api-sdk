@@ -36,6 +36,30 @@ func Test_growwer_SellerMediasAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test SellerMediasAPIService BulkCreateSellerMedias", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		resp, httpRes, err := apiClient.SellerMediasAPI.BulkCreateSellerMedias(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test SellerMediasAPIService BulkUpdateSellerMedias", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		resp, httpRes, err := apiClient.SellerMediasAPI.BulkUpdateSellerMedias(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test SellerMediasAPIService CreateSellerMedia", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test

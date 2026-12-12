@@ -171,6 +171,8 @@ Class | Method | HTTP request | Description
 *SavedFiltersApi* | [**listSavedFilters**](docs/Api/SavedFiltersApi.md#listsavedfilters) | **GET** /api/v1/projects/{id}/saved-filters | List the saved filters of a project
 *SellerAccountApi* | [**putSellerHoliday**](docs/Api/SellerAccountApi.md#putsellerholiday) | **PUT** /api/v1/seller/holiday | Set your holiday
 *SellerMediasApi* | [**applySellerMediaCompetitiveFees**](docs/Api/SellerMediasApi.md#applysellermediacompetitivefees) | **POST** /api/v1/seller/medias/{id}/apply-competitive-fees | Lower your fees to the competitive fees Growwer suggests
+*SellerMediasApi* | [**bulkCreateSellerMedias**](docs/Api/SellerMediasApi.md#bulkcreatesellermedias) | **POST** /api/v1/seller/medias/bulk-create | Register up to 50 medias you sell on
+*SellerMediasApi* | [**bulkUpdateSellerMedias**](docs/Api/SellerMediasApi.md#bulkupdatesellermedias) | **POST** /api/v1/seller/medias/bulk-update | Edit up to 50 medias you sell on
 *SellerMediasApi* | [**createSellerMedia**](docs/Api/SellerMediasApi.md#createsellermedia) | **POST** /api/v1/seller/medias | Register a media you sell on
 *SellerMediasApi* | [**deleteSellerMedia**](docs/Api/SellerMediasApi.md#deletesellermedia) | **DELETE** /api/v1/seller/medias/{id} | Delete a media you sell on
 *SellerMediasApi* | [**getSellerMedia**](docs/Api/SellerMediasApi.md#getsellermedia) | **GET** /api/v1/seller/medias/{id} | Get a media you sell on
@@ -212,6 +214,17 @@ Class | Method | HTTP request | Description
 - [Balance](docs/Model/Balance.md)
 - [BalanceLowEventData](docs/Model/BalanceLowEventData.md)
 - [BalanceLowEventDataWallet](docs/Model/BalanceLowEventDataWallet.md)
+- [BulkSellerMediaCreate](docs/Model/BulkSellerMediaCreate.md)
+- [BulkSellerMediaCreateItemResult](docs/Model/BulkSellerMediaCreateItemResult.md)
+- [BulkSellerMediaCreateResult](docs/Model/BulkSellerMediaCreateResult.md)
+- [BulkSellerMediaUpdate](docs/Model/BulkSellerMediaUpdate.md)
+- [BulkSellerMediaUpdateItem](docs/Model/BulkSellerMediaUpdateItem.md)
+- [BulkSellerMediaUpdateItemResult](docs/Model/BulkSellerMediaUpdateItemResult.md)
+- [BulkSellerMediaUpdateItemResultError](docs/Model/BulkSellerMediaUpdateItemResultError.md)
+- [BulkSellerMediaUpdateItemResultMedia](docs/Model/BulkSellerMediaUpdateItemResultMedia.md)
+- [BulkSellerMediaUpdateItemResultMediaPostOffer](docs/Model/BulkSellerMediaUpdateItemResultMediaPostOffer.md)
+- [BulkSellerMediaUpdateItemResultMediaPostOfferExtraServicesInner](docs/Model/BulkSellerMediaUpdateItemResultMediaPostOfferExtraServicesInner.md)
+- [BulkSellerMediaUpdateResult](docs/Model/BulkSellerMediaUpdateResult.md)
 - [CatalogueMedia](docs/Model/CatalogueMedia.md)
 - [CatalogueMediaBestPrice](docs/Model/CatalogueMediaBestPrice.md)
 - [CatalogueMediaFlashOffer](docs/Model/CatalogueMediaFlashOffer.md)

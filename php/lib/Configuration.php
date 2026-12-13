@@ -101,7 +101,7 @@ class Configuration
      *
      * @var string
      */
-    protected $userAgent = 'growwer-php/5.1.0';
+    protected $userAgent = 'growwer-php/6.0.0';
 
     /**
      * Debug switch (default set to false)

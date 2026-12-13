@@ -1,4 +1,4 @@
-module github.com/viralitymedia/growwer-api-sdk/go/v5
+module github.com/viralitymedia/growwer-api-sdk/go/v6
 
 go 1.23
 

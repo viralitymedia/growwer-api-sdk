@@ -16,7 +16,7 @@ contract, one generator run, one version: a change to the API reaches all seven 
 | Python 3.10+ | `growwer` | [![PyPI](https://img.shields.io/pypi/v/growwer?label=pypi&color=informational)](https://pypi.org/project/growwer/) | [`python/`](python/) |
 | TypeScript (Node 22+, browsers) | `@growwer/api` | [![npm](https://img.shields.io/npm/v/%40growwer%2Fapi?label=npm&color=informational)](https://www.npmjs.com/package/@growwer/api) | [`typescript/`](typescript/) |
 | PHP 8.1+ | `growwer/growwer-api-sdk` | [![Packagist](https://img.shields.io/packagist/v/growwer/growwer-api-sdk?label=packagist&color=informational)](https://packagist.org/packages/growwer/growwer-api-sdk) | [`php/`](php/) |
-| Go 1.23+ | `github.com/viralitymedia/growwer-api-sdk/go/v5` | [![Go module](https://img.shields.io/github/v/tag/viralitymedia/growwer-api-sdk?filter=go%2F*&label=go&color=informational)](https://pkg.go.dev/github.com/viralitymedia/growwer-api-sdk/go/v5) | [`go/`](go/) |
+| Go 1.23+ | `github.com/viralitymedia/growwer-api-sdk/go/v6` | [![Go module](https://img.shields.io/github/v/tag/viralitymedia/growwer-api-sdk?filter=go%2F*&label=go&color=informational)](https://pkg.go.dev/github.com/viralitymedia/growwer-api-sdk/go/v6) | [`go/`](go/) |
 | Java 11+ | `com.growwer:growwer-api` | [![Maven Central](https://img.shields.io/maven-central/v/com.growwer/growwer-api?label=maven%20central&color=informational)](https://central.sonatype.com/artifact/com.growwer/growwer-api) | [`java/`](java/) |
 | .NET 8 | `Growwer.Api` | [![NuGet](https://img.shields.io/nuget/v/Growwer.Api?label=nuget&color=informational)](https://www.nuget.org/packages/Growwer.Api/) | [`csharp/`](csharp/) |
 | Ruby 3.0+ | `growwer` | [![RubyGems](https://img.shields.io/gem/v/growwer?label=gem&color=informational)](https://rubygems.org/gems/growwer) | [`ruby/`](ruby/) |
@@ -101,7 +101,7 @@ import (
 	"context"
 	"os"
 
-	growwer "github.com/viralitymedia/growwer-api-sdk/go/v5"
+	growwer "github.com/viralitymedia/growwer-api-sdk/go/v6"
 )
 
 config := growwer.NewConfiguration()
@@ -176,7 +176,37 @@ var me = new AccountApi(config).GetMe();
 ```
 </details>
 
-## Changes in 5.1.0
+## Changes in 6.0.0
+
+**Code that reads `competitiveFees` or `competitorCount` of a seller media save warning breaks in Go
+and TypeScript**, and the Go module moves to `/v6`. The contract no longer requires either field in
+a warning's `details`, because the new `saved_cancels_accepted_proposals` warning carries
+`details.count` instead. Both fields stay present on `saved_above_competitors`: read them after
+checking the warning's `code`. There was no 5.1.0 release; its changes ship here.
+
+- **Go:** the module moves to `github.com/viralitymedia/growwer-api-sdk/go/v6`, because Go requires
+  the major in the path. Update every import and run
+  `go get github.com/viralitymedia/growwer-api-sdk/go/v6@v6.0.0`; the old path stays at 5.0.0.
+  `SellerMediaSavedAllOfDetails.CompetitiveFees` is a `*SellerMediaSavedAllOfDetailsCompetitiveFees`
+  and `CompetitorCount` a `*int32`, and `NewSellerMediaSavedAllOfDetails()` takes no arguments: read
+  them with `GetCompetitiveFees()` and `GetCompetitorCount()` (or their `Ok` and `Has` forms), and
+  set them with `SetCompetitiveFees` and `SetCompetitorCount`.
+- **TypeScript:** `SellerMediaSavedAllOfDetails.competitiveFees` and `competitorCount` are optional,
+  so code that reads them as always defined no longer type-checks: handle `undefined`, for example
+  `details.competitiveFees?.feeWhenSellerWritesPost`. `SellerMediaSavedAllOfWarningsCodeEnum` gains
+  `saved_cancels_accepted_proposals`, so an exhaustive `switch` over it or a `Record` keyed by it
+  needs that case.
+- **Java:** `getCompetitiveFees()` and `getCompetitorCount()` are annotated `@Nullable` instead of
+  `@Nonnull`. Java code compiles unchanged, but a null checker or Kotlin caller that honours these
+  annotations may flag the reads, and unboxing `getCompetitorCount()` into an `int` throws on the
+  cancellation warning: check `getCode()` or null first.
+- **Python and PHP:** `competitive_fees` and `competitor_count` are typed as optional (`Optional[...]`
+  in Python, `...|null` in PHP's docblocks). Code runs unchanged; mypy, pyright, PHPStan or Psalm
+  flag a read used as non-null: check for `None` / `null` first.
+- **C# and Ruby:** no source change. In C#, `CompetitorCount` stays an `int` and reads `0` when the
+  field is absent; in Ruby both attributes may be `nil`.
+
+The rest is new and additive:
 
 - `SellerMediasApi` adds `bulkCreateSellerMedias` and `bulkUpdateSellerMedias` in all seven
   clients. Send up to 50 items in one request. The HTTP 200 response gives each item's status,
@@ -1002,7 +1032,7 @@ import (
 	"net/http"
 
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
-	growwer "github.com/viralitymedia/growwer-api-sdk/go/v5"
+	growwer "github.com/viralitymedia/growwer-api-sdk/go/v6"
 )
 
 verifier, err := standardwebhooks.NewWebhook(secret)
@@ -1293,9 +1323,9 @@ These corrections are applied by the generator script rather than by hand, becau
 would be discarded on the next run:
 
 - **Go** has no package registry, so the import path is the repository URL plus the directory, and
-  from 2.0.0 on the major suffix Go requires of a second major (`/v5` since 5.0.0). The generator
+  from 2.0.0 on the major suffix Go requires of a second major (`/v6` since 6.0.0). The generator
   derives the module path from the Go package name, and `go` is a keyword, so it cannot produce
-  `.../growwer-api-sdk/go/v5` on its own.
+  `.../growwer-api-sdk/go/v6` on its own.
 - **Go**'s oneOf template writes its no-match branch twice in a row, and `go vet` rejects the second
   copy as unreachable code. The copy is dropped by
   [`scripts/go-oneof-unreachable.py`](scripts/go-oneof-unreachable.py).

@@ -2,7 +2,7 @@ lazy val root = (project in file(".")).
   settings(
     organization := "com.growwer",
     name := "growwer-api",
-    version := "5.1.0",
+    version := "6.0.0",
     scalaVersion := "2.11.12",
     scalacOptions ++= Seq("-feature"),
     compile / javacOptions ++= Seq("-Xlint:deprecation"),

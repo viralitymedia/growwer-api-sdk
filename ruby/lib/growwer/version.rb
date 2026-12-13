@@ -11,5 +11,5 @@ Generator version: 7.24.0
 =end
 
 module Growwer
-  VERSION = '5.1.0'
+  VERSION = '6.0.0'
 end

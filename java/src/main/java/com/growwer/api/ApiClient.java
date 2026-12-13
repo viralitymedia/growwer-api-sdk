@@ -142,7 +142,7 @@ public class ApiClient {
         json = new JSON();
 
         // Set default User-Agent.
-        setUserAgent("growwer-java/5.1.0");
+        setUserAgent("growwer-java/6.0.0");
 
         authentications = new HashMap<String, Authentication>();
     }
